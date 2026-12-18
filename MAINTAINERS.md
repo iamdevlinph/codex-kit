@@ -201,9 +201,11 @@ genuinely independent slices with exclusive ownership and separate validation;
 shared contracts, configuration, artifacts, migrations, or dependency ordering
 require one implementer or sequential execution.
 
-The default root uses Sol-low outside and inside Plan Mode. Automatic roles use
+The default root uses GPT-6.2 Sol-medium outside Plan mode and Sol-low inside
+Plan mode. Automatic roles use
 Astra-low for formal Plan mode planning, Terra-medium for exploration,
-Luna-high for implementation, and Sol-high for review. Delegation permits one 60-second wait followed by one
+Sol-high for implementation and review, with Luna-medium for manual quick work.
+Delegation permits one 60-second wait followed by one
 status request; role deadlines are three minutes for exploration, review, and
 manual quick work, and five minutes for implementation. Stop validation after
 two minutes without output unless project guidance documents a longer runtime.

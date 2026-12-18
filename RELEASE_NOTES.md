@@ -1,3 +1,4 @@
-- Add behavior-focused testing guidance for audits, reconciliation, and implementation agents, prioritizing real production boundaries while preserving genuine text-contract tests.
-- Update project sync and audit prompts to activate focused test-quality review without broad legacy cleanup.
-- Replace duplicated production logic and source-inspection proxies with observable output and behavior checks.
+- Refresh the root and five custom agent model defaults to GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, and GPT-6 Luna according to role.
+- Raise normal root reasoning to medium and retain low Plan mode reasoning; use Sol-high for substantial implementation and independent review without changing routing.
+- Synchronize CLI help, agent progress messages, documentation, and regression tests with the new defaults.
+- Include the source-map-js 1.2.2 transitive dependency update.

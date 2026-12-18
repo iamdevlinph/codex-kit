@@ -15,7 +15,7 @@ import {
 	syncProject,
 } from "../project/commands.js";
 import { checkVersion } from "../version.js";
-import { parse } from "./options.js";
+import { DEFAULT_MODEL_SETTINGS, parse } from "./options.js";
 
 function help(): void {
 	console.log(`codex-kit ${PACKAGE.version}
@@ -49,10 +49,10 @@ Options by command:
   global configure
     --codex-home PATH         Use a Codex home other than CODEX_HOME or ~/.codex.
     --force                   Replace modified config managed by codex-kit.
-    --orchestrator MODEL      Set the root/orchestrator model (default: gpt-5.6-sol).
+    --orchestrator MODEL      Set the root/orchestrator model (default: ${DEFAULT_MODEL_SETTINGS.orchestrator}).
     --model MODEL             Alias for --orchestrator.
-    --reasoning-effort LEVEL       Set normal reasoning effort (default: low).
-    --plan-reasoning-effort LEVEL  Set Plan-mode reasoning effort (default: low).
+    --reasoning-effort LEVEL       Set normal reasoning effort (default: ${DEFAULT_MODEL_SETTINGS.reasoningEffort}).
+    --plan-reasoning-effort LEVEL  Set Plan-mode reasoning effort (default: ${DEFAULT_MODEL_SETTINGS.planReasoningEffort}).
 
   global list, global projects, global projects remove, global uninstall
     --codex-home PATH  Use a Codex home other than CODEX_HOME or ~/.codex.
@@ -70,7 +70,7 @@ Options by command:
 
 Examples:
   codex-kit global install --force
-  codex-kit global configure --reasoning-effort low --plan-reasoning-effort low
+  codex-kit global configure --reasoning-effort medium --plan-reasoning-effort low
   codex-kit project sync --cwd /path/to/project
   codex-kit project audit --cwd /path/to/project
   codex-kit project status --cwd /path/to/project`);

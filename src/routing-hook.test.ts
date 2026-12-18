@@ -18,7 +18,7 @@ test("routing hook injects semantic policy and briefs subagents", () => {
 
 		const promptOutput = runRoutingHook(home, {
 			hook_event_name: "UserPromptSubmit",
-			model: "gpt-5.6-sol",
+			model: "gpt-6.2-sol",
 			permission_mode: "default",
 			prompt: "Implement the plan.",
 		});

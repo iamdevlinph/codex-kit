@@ -34,11 +34,11 @@ one-off use, prefix commands with `pnpm dlx @iamdevlinph/codex-kit@latest`.
 
 | Subagent | Routing | Model and effort | Purpose |
 | --- | --- | --- | --- |
-| `planner` | Automatic in formal Plan mode | `gpt-6-astra`, low | Read-only repository analysis and implementation planning |
-| `code-explorer` | Automatic | `gpt-5.6-terra`, medium | Broad read-only discovery and contract tracing |
-| `implementer` | Automatic | `gpt-5.6-luna`, high | Large changes, debugging, migrations, and substantial tests |
-| `code-reviewer` | Automatic | `gpt-5.6-sol`, high | Feature structure and high-risk review |
-| `quick-implementer` | Manual | `gpt-5.6-luna`, medium | Small mechanical changes in one or two files |
+| `planner` | Automatic in formal Plan mode | `gpt-6.3-astra`, low | Read-only repository analysis and implementation planning |
+| `code-explorer` | Automatic | `gpt-6.1-terra`, medium | Broad read-only discovery and contract tracing |
+| `implementer` | Automatic | `gpt-6.2-sol`, high | Large changes, debugging, migrations, and substantial tests |
+| `code-reviewer` | Automatic | `gpt-6.2-sol`, high | Feature structure and high-risk review |
+| `quick-implementer` | Manual | `gpt-6-luna`, medium | Small mechanical changes in one or two files |
 
 The Sol root orchestrator remains visible and owns conversation, requirement
 clarification, plan integration, implementation, and validation. In formal Plan
@@ -107,8 +107,8 @@ preserves unrelated settings and hooks.
 The default root configuration is:
 
 ```toml
-model = "gpt-5.6-sol"
-model_reasoning_effort = "low"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 plan_mode_reasoning_effort = "low"
 ```
 
@@ -116,7 +116,7 @@ Override it explicitly when needed:
 
 ```sh
 codex-kit global configure \
-  --orchestrator gpt-5.6-sol \
+  --orchestrator gpt-6.2-sol \
   --reasoning-effort low \
   --plan-reasoning-effort high
 ```
@@ -225,7 +225,8 @@ codex-kit project audit --cwd /path/to/project
 ## Requirements
 
 - Node.js 20 or newer
-- Codex with custom subagent and lifecycle-hook support
+- Codex CLI 0.159.0 or newer with custom subagent and lifecycle-hook support
+  and access to the configured models (check `/model` in the CLI)
 
 The published package contains no credentials or runtime dependencies. Version
 checks and project initialization/synchronization contact the public npm

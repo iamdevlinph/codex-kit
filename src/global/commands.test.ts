@@ -109,7 +109,7 @@ test("global install and uninstall manage only package-owned files", () => {
 		assert.doesNotMatch(installedHooks, /PreToolUse/);
 		assert.equal(
 			readFileSync(config, "utf8"),
-			'model_reasoning_effort = "low"\nplan_mode_reasoning_effort = "low"\n\nmodel = "gpt-5.6-sol"\n',
+			'model_reasoning_effort = "medium"\nplan_mode_reasoning_effort = "low"\n\nmodel = "gpt-6.2-sol"\n',
 		);
 		assert.ok(existsSync(join(home, "codex-kit", "routing-hook.js")));
 		const reconciliationSkill = join(
@@ -298,7 +298,7 @@ test("global install and uninstall manage only package-owned files", () => {
 				"utf8",
 			),
 		);
-		assert.match(plannerInstructions, /gpt-6-astra/);
+		assert.match(plannerInstructions, /gpt-6\.3-astra/);
 		assert.match(plannerInstructions, /model_reasoning_effort = "low"/);
 		assert.match(plannerInstructions, /sandbox_mode = "read-only"/);
 		assert.match(plannerInstructions, /Never edit files or implement the plan/);
@@ -479,8 +479,8 @@ test("global list summarizes model, routing, agents, and kit ownership", () => {
 		run(["global", "install", "--codex-home", home]);
 		run(["global", "configure", "--codex-home", home]);
 		const result = run(["global", "list", "--codex-home", home]);
-		assert.match(result.stdout, /Orchestrator: gpt-5\.6-sol/);
-		assert.match(result.stdout, /Reasoning effort: low/);
+		assert.match(result.stdout, /Orchestrator: gpt-6\.2-sol/);
+		assert.match(result.stdout, /Reasoning effort: medium/);
 		assert.match(result.stdout, /Plan mode reasoning effort: low/);
 		assert.match(result.stdout, /Global routing: installed/);
 		assert.match(result.stdout, /Routing hook: installed/);
@@ -488,20 +488,17 @@ test("global list summarizes model, routing, agents, and kit ownership", () => {
 		assert.match(result.stdout, /Audit skill: installed/);
 		assert.match(
 			result.stdout,
-			/code-explorer — gpt-5\.6-terra, medium \(managed\)/,
+			/code-explorer — gpt-6\.1-terra, medium \(managed\)/,
 		);
 		assert.match(
 			result.stdout,
-			/code-reviewer — gpt-5\.6-sol, high \(managed\)/,
+			/code-reviewer — gpt-6\.2-sol, high \(managed\)/,
 		);
+		assert.match(result.stdout, /implementer — gpt-6\.2-sol, high \(managed\)/);
+		assert.match(result.stdout, /planner — gpt-6\.3-astra, low \(managed\)/);
 		assert.match(
 			result.stdout,
-			/implementer — gpt-5\.6-luna, high \(managed\)/,
-		);
-		assert.match(result.stdout, /planner — gpt-6-astra, low \(managed\)/);
-		assert.match(
-			result.stdout,
-			/quick-implementer — gpt-5\.6-luna, medium \(managed\)/,
+			/quick-implementer — gpt-6-luna, medium \(managed\)/,
 		);
 	} finally {
 		rmSync(root, { recursive: true, force: true });

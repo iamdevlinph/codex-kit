@@ -51,7 +51,11 @@ test("help describes every command", () => {
 	);
 	assert.match(
 		help,
-		/--reasoning-effort LEVEL\s+Set normal reasoning effort \(default: low\)/,
+		/--orchestrator MODEL\s+Set the root\/orchestrator model \(default: gpt-6\.2-sol\)/,
+	);
+	assert.match(
+		help,
+		/--reasoning-effort LEVEL\s+Set normal reasoning effort \(default: medium\)/,
 	);
 	assert.match(
 		help,
@@ -59,7 +63,7 @@ test("help describes every command", () => {
 	);
 	assert.match(
 		help,
-		/codex-kit global configure --reasoning-effort low --plan-reasoning-effort low/,
+		/codex-kit global configure --reasoning-effort medium --plan-reasoning-effort low/,
 	);
 	assert.match(help, /codex-kit project sync --cwd \/path\/to\/project/);
 });

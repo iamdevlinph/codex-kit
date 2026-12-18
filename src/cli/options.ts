@@ -1,6 +1,12 @@
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
+export const DEFAULT_MODEL_SETTINGS = {
+	orchestrator: "gpt-6.2-sol",
+	reasoningEffort: "medium",
+	planReasoningEffort: "low",
+} as const;
+
 export interface Options {
 	cwd: string;
 	codexHome: string;
@@ -15,9 +21,7 @@ export function parse(argv: string[]): Options {
 	const options: Options = {
 		cwd: process.cwd(),
 		codexHome: resolve(process.env.CODEX_HOME || join(homedir(), ".codex")),
-		orchestrator: "gpt-5.6-sol",
-		reasoningEffort: "low",
-		planReasoningEffort: "low",
+		...DEFAULT_MODEL_SETTINGS,
 		force: false,
 		positionals: [],
 	};
