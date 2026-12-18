@@ -47,6 +47,13 @@ export function installRoutingHooks(
 	const hooks = isRecord(root.hooks) ? root.hooks : {};
 	root.hooks = hooks;
 	const handler = { type: "command", ...commands, timeout: 5 };
+	hooks.SessionStart = [
+		...(Array.isArray(hooks.SessionStart) ? hooks.SessionStart : []),
+		{
+			matcher: "^(startup|resume)$",
+			hooks: [{ ...handler, statusMessage: "Checking recommended tools" }],
+		},
+	];
 	hooks.UserPromptSubmit = [
 		...(Array.isArray(hooks.UserPromptSubmit) ? hooks.UserPromptSubmit : []),
 		{ hooks: [{ ...handler, statusMessage: "Loading subagent routing" }] },

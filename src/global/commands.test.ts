@@ -105,6 +105,7 @@ test("global install and uninstall manage only package-owned files", () => {
 		assert.match(installedHooks, /existing-hook/);
 		assert.match(installedHooks, /UserPromptSubmit/);
 		assert.match(installedHooks, /SubagentStart/);
+		assert.match(installedHooks, /Checking recommended tools/);
 		assert.doesNotMatch(installedHooks, /SubagentStop/);
 		assert.doesNotMatch(installedHooks, /PreToolUse/);
 		assert.equal(
@@ -425,6 +426,7 @@ test("global install and uninstall manage only package-owned files", () => {
 		writeFileSync(planner, `${readFileSync(planner, "utf8")}\n# local edit\n`);
 		const reinstall = run(["global", "install", "--codex-home", home]);
 		assert.match(reinstall.stderr, /preserved modified/);
+		assert.equal(readFileSync(hooks, "utf8"), installedHooks);
 
 		run(["global", "uninstall", "--codex-home", home]);
 		assert.match(readFileSync(explorer, "utf8"), /local edit/);

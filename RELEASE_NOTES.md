@@ -1,4 +1,3 @@
-- Refresh the root and five custom agent model defaults to GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, and GPT-6 Luna according to role.
-- Raise normal root reasoning to medium and retain low Plan mode reasoning; use Sol-high for substantial implementation and independent review without changing routing.
-- Synchronize CLI help, agent progress messages, documentation, and regression tests with the new defaults.
-- Include the source-map-js 1.2.2 transitive dependency update.
+- Remind users about missing, disabled, or uninitialized CodeGraph and Ponytail integrations at Codex session startup or resume.
+- Add `global doctor` and recommended-tool diagnostics to `global list`, with custom Codex home and project scope support.
+- Keep checks local, non-blocking and silent when healthy; preserve third-party configuration and existing hooks.

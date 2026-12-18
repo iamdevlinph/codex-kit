@@ -6,6 +6,7 @@ test("help describes every command", () => {
 		"global install",
 		"global configure",
 		"global list",
+		"global doctor",
 		"global projects",
 		"global projects remove",
 		"global uninstall",

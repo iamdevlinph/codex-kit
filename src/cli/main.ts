@@ -1,5 +1,6 @@
 import {
 	configureGlobal,
+	doctorGlobal,
 	installGlobal,
 	listGlobal,
 	listProjectsGlobal,
@@ -27,6 +28,7 @@ Commands:
   global install       Install or update package-owned agents and routing guidance.
   global configure     Set the orchestrator and normal/Plan reasoning defaults.
   global list          Show model settings, routing status, and custom agents.
+  global doctor        Check recommended tools and show setup instructions.
   global projects      Show reconciliation status for registered projects.
   global projects remove
                        Interactively remove registered project records.
@@ -56,6 +58,10 @@ Options by command:
 
   global list, global projects, global projects remove, global uninstall
     --codex-home PATH  Use a Codex home other than CODEX_HOME or ~/.codex.
+
+  global doctor
+    --codex-home PATH  Use a Codex home other than CODEX_HOME or ~/.codex.
+    --cwd PATH         Check a project directory other than the current directory.
 
   project init, project sync
     --cwd PATH  Use a project directory other than the current directory.
@@ -100,6 +106,7 @@ export async function main(
 	else if (scope === "global" && action === "configure")
 		configureGlobal(options);
 	else if (scope === "global" && action === "list") listGlobal(options);
+	else if (scope === "global" && action === "doctor") doctorGlobal(options);
 	else if (
 		scope === "global" &&
 		action === "projects" &&

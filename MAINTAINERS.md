@@ -29,6 +29,12 @@ generated, untracked `bin/` contains only the self-contained, unminified
 the canonical template source; every build copies it to the published
 `assets/TEMPLATE_AGENTS.md` path.
 
+The recommended-tool inventory and formatting live in
+`src/global/recommended-tools.ts` and are shared by the existing routing-hook
+bundle, `global list`, and `global doctor`. Keep startup checks bounded,
+non-blocking, local, and read-only; test inventory failures separately from
+confirmed missing or disabled integrations. Never invoke installers from hooks.
+
 ```sh
 corepack enable
 pnpm install --frozen-lockfile

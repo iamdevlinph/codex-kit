@@ -30,6 +30,10 @@ import {
 	removeProjectsInteractively,
 } from "./projects.js";
 import {
+	formatToolDiagnostics,
+	recommendedTools,
+} from "./recommended-tools.js";
+import {
 	type ConfigKey,
 	type GlobalState,
 	installFile,
@@ -206,6 +210,7 @@ export function listGlobal(options: Options): void {
 	console.log(
 		`Routing hook: ${routingHook && existsSync(routingHook.target) && readText(routingHook.target).includes(routingHook.command) ? "installed" : "not installed"}`,
 	);
+	console.log(formatToolDiagnostics(recommendedTools(options)));
 	for (const skill of MANAGED_SKILLS) {
 		const targets = ["SKILL.md", "agents/openai.yaml"].map((file) => {
 			const target = join(home, "skills", skill, file);
@@ -247,6 +252,10 @@ export function listGlobal(options: Options): void {
 			`  ${field("name")} — ${field("model")}, ${field("model_reasoning_effort")} (${managed.has(file) ? "managed" : "unmanaged"})`,
 		);
 	}
+}
+
+export function doctorGlobal(options: Options): void {
+	console.log(formatToolDiagnostics(recommendedTools(options), true));
 }
 
 export function listProjectsGlobal(options: Options): void {

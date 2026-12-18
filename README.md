@@ -84,6 +84,7 @@ stale builds print the exact command.
 | Install or update global assets | `codex-kit global install` |
 | Configure model defaults | `codex-kit global configure` |
 | Inspect global setup | `codex-kit global list` |
+| Diagnose recommended tools | `codex-kit global doctor` |
 | Show registered project statuses | `codex-kit global projects` |
 | Register an existing project | `codex-kit project register` |
 | Remove registered projects | `codex-kit global projects remove` |
@@ -129,6 +130,31 @@ Modified managed files are preserved.
 Use `codex-kit global list` to inspect model settings, routing and hook status,
 both skills, and installed agents. Use `codex-kit global uninstall` to remove
 package-managed global files.
+
+### Recommended tools
+
+The global install also registers a startup/resume check for
+[CodeGraph](https://github.com/colbymchenry/codegraph) and
+[Ponytail](https://github.com/DietrichGebert/ponytail). Missing or disabled
+tools and missing CodeGraph project indexes produce a non-blocking warning;
+healthy setups stay silent. Review and trust the new SessionStart hook in
+`/hooks` before it can run. The checker uses local Codex inventories and
+filesystem checks, does not add model context, and never installs, enables,
+indexes, updates, or removes the recommended tools.
+
+```sh
+codex-kit global doctor
+codex-kit global doctor --cwd /path/to/project --codex-home /path/to/.codex
+```
+
+Doctor and global list check the current directory's effective Codex
+configuration, including project configuration loaded by Codex. CodeGraph is
+checked on PATH, in an ancestor project's local bin directory, or at its
+configured absolute executable path; a nonempty index database is checked in
+recognized projects. The checks do not test MCP connectivity or index integrity.
+Doctor reports unavailable inventory queries as unknown rather than missing.
+Ponytail's hook trust and mode are not exposed by the inventory; use `/hooks`
+to verify trust and the plugin's own commands to verify its mode.
 
 Use `codex-kit global projects` to see the existing offline reconciliation
 status for every project registered in that Codex home. Successful `project
