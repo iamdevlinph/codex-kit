@@ -1,5 +1,3 @@
-import { PassThrough } from "node:stream";
-import type { ReadStream, WriteStream } from "node:tty";
 import { write } from "../files.js";
 import { registerProject } from "../project/registry.js";
 import {
@@ -16,23 +14,11 @@ import {
 	tmpdir,
 	writeFileSync,
 } from "../test-support/cli.js";
+import { terminalStreams } from "../test-support/terminal.js";
 import {
 	formatProjectsTable,
 	removeProjectsInteractively,
 } from "./projects.js";
-
-function terminalStreams() {
-	const input = new PassThrough() as PassThrough & ReadStream;
-	const output = new PassThrough() as PassThrough & WriteStream;
-	Object.defineProperty(input, "isTTY", { value: true, configurable: true });
-	Object.defineProperty(output, "isTTY", { value: true });
-	input.setRawMode = () => input;
-	let text = "";
-	output.on("data", (chunk) => {
-		text += chunk.toString();
-	});
-	return { input, output, text: () => text };
-}
 
 test("project table preserves duplicate basenames, full paths, and status spacing", () => {
 	const table = formatProjectsTable([

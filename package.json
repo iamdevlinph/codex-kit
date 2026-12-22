@@ -1,13 +1,14 @@
 {
 	"name": "@iamdevlinph/codex-kit",
-	"version": "1.7.0",
-	"description": "Portable Codex subagents and project AGENTS.md defaults.",
+	"version": "2.0.0",
+	"description": "Native or managed Codex delegation and reusable project guidance.",
 	"type": "module",
 	"bin": {
 		"codex-kit": "bin/codex-kit.js"
 	},
 	"files": [
 		"assets/agents",
+		"assets/NATIVE_DELEGATION.md",
 		"assets/SUBAGENT_ROUTING.md",
 		"assets/TEMPLATE_AGENTS.md",
 		"assets/skills",

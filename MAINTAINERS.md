@@ -30,10 +30,11 @@ the canonical template source; every build copies it to the published
 `assets/TEMPLATE_AGENTS.md` path.
 
 The recommended-tool inventory and formatting live in
-`src/global/recommended-tools.ts` and are shared by the existing routing-hook
-bundle, `global list`, and `global doctor`. Keep startup checks bounded,
-non-blocking, local, and read-only; test inventory failures separately from
-confirmed missing or disabled integrations. Never invoke installers from hooks.
+`src/global/recommended-tools.ts` and are shared by the routing-hook bundle,
+`global list`, and `global doctor`. Keep tool checks bounded, non-blocking,
+local, and read-only. Test inventory failures separately from confirmed
+missing or disabled integrations. The one-time v1 migration reminder tracks
+delivery separately from tool checks. Never invoke installers from hooks.
 
 ```sh
 corepack enable
@@ -94,13 +95,17 @@ newer, and npm 11.5.1 or newer. The current workflow uses Node 24 and npm 11.5.1
 ## Publish a release
 
 Prepare the version and latest-only release notes with the repository-local
-`codex-kit-release` skill, then validate:
+`codex-kit-release` skill. A breaking change to the default delegation mode
+requires a major version. Lead the release notes and README with the new
+default and the command to retain the previous behavior.
 
 ```sh
 node .agents/skills/codex-kit-release/release.mjs bump patch # or minor/major
+pnpm run format:check
 pnpm run typecheck
 pnpm test
 pnpm run pack:check
+git diff --check
 ```
 
 Inspect the dry-run contents. They should contain only:
@@ -108,6 +113,7 @@ Inspect the dry-run contents. They should contain only:
 - `assets/agents/*.toml`
 - `assets/skills/codex-kit-audit-agents/**`
 - `assets/skills/codex-kit-reconcile-agents/**`
+- `assets/NATIVE_DELEGATION.md`
 - `assets/SUBAGENT_ROUTING.md`
 - `assets/TEMPLATE_AGENTS.md`
 - `bin/codex-kit.js`
@@ -147,8 +153,9 @@ Choose the narrowest scope:
 
 | Change | Source of truth | Propagation |
 | --- | --- | --- |
-| Personal behavior for every repository | Global routing or agent assets | Run `global install` on each device |
-| Reusable project convention | root `TEMPLATE_AGENTS.md` | Build copies to `assets/TEMPLATE_AGENTS.md`; publish a version, then sync and reconcile projects |
+| Native delegation | `assets/NATIVE_DELEGATION.md` | Run `global install` in Native homes |
+| Managed delegation | `assets/SUBAGENT_ROUTING.md` and `assets/agents/` | Run `global install` in Managed homes |
+| Reusable project convention | root `TEMPLATE_AGENTS.md` | Build copies to `assets/TEMPLATE_AGENTS.md`. Publish a version, then sync and reconcile projects |
 | Project-specific command, integration, or exception | Project `AGENTS.md` | Keep it only in that project |
 
 Do not put the complete project template in global `~/.codex/AGENTS.md`. Keep
@@ -167,17 +174,27 @@ When a project reveals a reusable guideline:
 6. Ask Codex to reconcile each `AGENTS.md` and applicable project skills under
    `.agents/skills`, review the result, then run `project mark-applied`.
 
-A guideline is template-worthy only when it applies across future projects
-regardless of their exact stack or file layout.
+A reusable guideline must work across project stacks, layouts and delegation
+modes. Describe the review required in the shared template. Keep named roles
+such as `code-reviewer` in the Managed policy.
 
 ## Update devices and downstream projects
 
-`global install` configures the top-level `model`, `model_reasoning_effort`, and
-`plan_mode_reasoning_effort` keys with the defaults documented in `README.md`.
-`global configure` manages these keys when overriding the defaults. Both
-commands back up `config.toml` and store the original managed values in
-installer state so
-`global uninstall` can restore them without rolling back unrelated later edits.
+Updating the CLI leaves the installed assets unchanged. `global install`
+resolves the mode from an explicit `--mode`, then the saved choice in the
+selected Codex home, then Native. On the first v1 migration, show the change
+before writing files. Offer a choice in an interactive terminal when the user
+omits `--mode`. Scripts that need v1 routing should pass `--mode managed`.
+Save the choice after a successful installation and schedule one reminder for
+the next trusted SessionStart.
+
+Keep the model defaults in `src/global/mode.ts` synchronized with `README.md`.
+`global install` preserves existing user settings and updates unchanged Kit
+defaults when switching modes. `global configure` applies the active mode's
+defaults when called without model flags. With flags it changes the selected
+values and fills missing settings. Preserve original values for `model`,
+`model_reasoning_effort` and `plan_mode_reasoning_effort` across switches so
+`global uninstall` can restore them without reverting unrelated edits.
 
 Successful `project init` and `project sync` calls atomically register the
 canonical project path under `$CODEX_HOME/codex-kit/projects/`. `global
@@ -190,41 +207,22 @@ TTY and deletes only explicitly selected registry records, including records
 whose paths are unavailable. Installer state does not own the registry, so
 global install and uninstall preserve it.
 
-Global routing keeps the Sol root as planner/orchestrator. The routing file maps
-task shapes to exact agent roles; each role's TOML independently selects its
-model and reasoning effort. In formal Plan mode, the read-only `planner` agent
-uses Astra-low for substantive repository analysis and implementation planning;
-Sol remains visible, integrates the findings, and owns approved-plan execution.
-A `UserPromptSubmit` hook injects the current policy
-on each turn, and `SubagentStart` briefs delegated workers. Balanced routing
-allows the root to perform clear changes spanning roughly three files directly.
-Automatic delegation is reserved for broad discovery, large implementation or
-debugging work, and high-risk review. `quick-implementer` remains available for
-manual use. Implementation children edit directly without recursively
-delegating, and the root reuses their test evidence instead of repeating full
-validation by default. Multiple implementers may run concurrently only for
-genuinely independent slices with exclusive ownership and separate validation;
-shared contracts, configuration, artifacts, migrations, or dependency ordering
-require one implementer or sequential execution.
+Native writes brief delegation guidance to the global `AGENTS.md`. Codex
+chooses how to parallelize work. Keep the Kit's named roles, fixed deadlines,
+and routing hooks exclusive to Managed. When switching to Native, use recorded
+ownership and content hashes to remove unchanged Kit assets, restore previous
+files and flag local edits.
 
-The default root uses GPT-6.2 Sol-medium outside Plan mode and Sol-low inside
-Plan mode. Automatic roles use
-Astra-low for formal Plan mode planning, Terra-medium for exploration,
-Sol-high for implementation and review, with Luna-medium for manual quick work.
-Delegation permits one 60-second wait followed by one
-status request; role deadlines are three minutes for exploration, review, and
-manual quick work, and five minutes for implementation. Stop validation after
-two minutes without output unless project guidance documents a longer runtime.
-Never run matching parent and worker validation concurrently.
+Managed installs the five role definitions. Its `UserPromptSubmit` hook
+injects the routing policy, and `SubagentStart` briefs workers. Keep each
+role's model and reasoning effort in its TOML file. The root agent owns
+approved-plan execution, integration and validation. The Managed reviewer
+checks every feature.
 
-`global install` merges only codex-kit's handlers into `~/.codex/hooks.json` and
-preserves unrelated handlers. It also installs the package-owned reconciliation
-and explicit-only audit skills under `~/.codex/skills`; list reports each status,
-and uninstall removes/restores them according to recorded ownership.
-Keep routing generic and role-based rather than referring to a model in the
-policy.
-New or changed command hooks require Codex's normal one-time trust review and a
-new task or client restart before testing them.
+Both modes register SessionStart and install the reconciliation and
+explicit-only audit skills. Preserve unrelated hooks and user-owned files.
+Review new or changed hooks in `/hooks` and start a new task or restart the
+client before testing them.
 
 Refresh global assets once per device when agent or routing files change:
 
@@ -280,6 +278,13 @@ is never an always-on workflow or a separate `project optimize` command.
 
 ## Verification
 
+Test fresh homes, first upgrades from v1, repeat installs and switches in both
+directions. Check that the migration prompt and reminder appear only when
+applicable. Verify the active mode with `global list` and `global doctor`, and
+check that `version check` distinguishes the CLI from outdated global assets.
+After switching, uninstall and confirm that original files and unrelated
+hooks survive.
+
 The semantic fixtures under `src/test-fixtures/context-optimization/` encode
 acceptable ownership, preservation, reference, routing, and no-op outcomes.
 Their Vitest coverage proves fixture integrity, not model semantic equivalence.
@@ -294,9 +299,11 @@ than relying on self-reported reads.
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm run format:check
 pnpm run typecheck
 pnpm test
 pnpm run pack:check
+git diff --check
 ```
 
 ## References

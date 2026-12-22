@@ -1,18 +1,14 @@
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-
-export const DEFAULT_MODEL_SETTINGS = {
-	orchestrator: "gpt-6.2-sol",
-	reasoningEffort: "medium",
-	planReasoningEffort: "low",
-} as const;
+import { isMode, type Mode } from "../global/mode.js";
 
 export interface Options {
 	cwd: string;
 	codexHome: string;
-	orchestrator: string;
-	reasoningEffort: string;
-	planReasoningEffort: string;
+	mode?: Mode;
+	orchestrator?: string;
+	reasoningEffort?: string;
+	planReasoningEffort?: string;
 	force: boolean;
 	positionals: string[];
 }
@@ -21,7 +17,6 @@ export function parse(argv: string[]): Options {
 	const options: Options = {
 		cwd: process.cwd(),
 		codexHome: resolve(process.env.CODEX_HOME || join(homedir(), ".codex")),
-		...DEFAULT_MODEL_SETTINGS,
 		force: false,
 		positionals: [],
 	};
@@ -29,7 +24,13 @@ export function parse(argv: string[]): Options {
 		const arg = argv[index];
 		if (arg === undefined) continue;
 		if (arg === "--force") options.force = true;
-		else if (arg === "--cwd" || arg === "--codex-home") {
+		else if (arg === "--mode" || arg.startsWith("--mode=")) {
+			const value =
+				arg === "--mode" ? argv[++index] : arg.slice("--mode=".length);
+			if (!isMode(value)) throw new Error("--mode requires native or managed.");
+			if (options.mode) throw new Error("Specify --mode only once.");
+			options.mode = value;
+		} else if (arg === "--cwd" || arg === "--codex-home") {
 			const value = argv[++index];
 			if (!value) throw new Error(`${arg} requires a path.`);
 			if (arg === "--cwd") options.cwd = resolve(value);

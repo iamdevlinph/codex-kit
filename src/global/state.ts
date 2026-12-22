@@ -1,7 +1,8 @@
 import { copyFileSync, existsSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { backup, isRecord, read, readText, sha256, write } from "../files.js";
 import { PACKAGE } from "../package.js";
+import { isMode, type Mode, STATE_FILE } from "./mode.js";
 
 export type ConfigKey =
 	| "model"
@@ -13,7 +14,8 @@ export interface StoredConfigValue {
 }
 export interface ConfigState {
 	target: string;
-	desired: Record<ConfigKey, string>;
+	desired: Partial<Record<ConfigKey, string>>;
+	explicit?: ConfigKey[];
 	previous: Partial<Record<ConfigKey, StoredConfigValue>>;
 }
 export interface HooksState {
@@ -30,27 +32,73 @@ export interface FileRecord {
 }
 export interface GlobalState {
 	version: string;
+	mode?: Mode;
 	files: Record<string, FileRecord>;
-	globalAgents?: { target: string } | null;
+	globalAgents?: { target: string; hash?: string } | null;
 	hooks?: HooksState | null;
 	config?: ConfigState | null;
 }
 
-export const STATE_FILE = ".codex-kit-state.json";
+export { STATE_FILE };
+
+export function assetTarget(home: string, key: string): string {
+	if (key === "routing") return join(home, "SUBAGENT_ROUTING.md");
+	if (key === "routing-hook") return join(home, "codex-kit", "routing-hook.js");
+	if (
+		/^agents\/[\w-]+\.toml$|^skills\/[\w-]+\/(SKILL\.md|agents\/openai\.yaml)$/.test(
+			key,
+		)
+	)
+		return join(home, key);
+	throw new Error(`Unrecognized Codex Kit asset in installer state: ${key}`);
+}
+
+// A copied home can still point to the original installation's files.
+function verifyHome(home: string, state: GlobalState): void {
+	const mismatch = Object.entries(state.files).some(
+		([key, record]) =>
+			record?.target !== assetTarget(home, key) ||
+			(record.backup != null &&
+				(typeof record.backup !== "string" ||
+					dirname(record.backup) !== dirname(record.target) ||
+					!record.backup.startsWith(`${record.target}.codex-kit.bak-`))),
+	);
+	if (
+		mismatch ||
+		(state.globalAgents &&
+			state.globalAgents.target !== join(home, "AGENTS.md")) ||
+		(state.config && state.config.target !== join(home, "config.toml")) ||
+		(state.hooks && state.hooks.target !== join(home, "hooks.json"))
+	)
+		throw new Error(
+			`Installer paths do not match this Codex home. Check --codex-home or restore the matching ${join(home, STATE_FILE)}.`,
+		);
+}
 
 export function loadState(home: string): GlobalState {
 	const file = join(home, STATE_FILE);
 	if (!existsSync(file)) return { version: PACKAGE.version, files: {} };
+	let state: unknown;
 	try {
-		const state: unknown = JSON.parse(readText(file));
-		return isRecord(state) && isRecord(state.files)
-			? (state as unknown as GlobalState)
-			: { version: PACKAGE.version, files: {} };
+		state = JSON.parse(readText(file));
 	} catch {
 		throw new Error(
 			`${file} is not valid JSON; move it aside before reinstalling.`,
 		);
 	}
+	if (
+		!isRecord(state) ||
+		!isRecord(state.files) ||
+		Array.isArray(state.files) ||
+		typeof state.version !== "string" ||
+		(state.mode !== undefined && !isMode(state.mode))
+	)
+		throw new Error(
+			`${file} contains invalid installer state. Check the file before reinstalling.`,
+		);
+	const saved = state as unknown as GlobalState;
+	verifyHome(home, saved);
+	return saved;
 }
 
 export function saveState(home: string, state: GlobalState): void {

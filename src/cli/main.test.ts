@@ -1,4 +1,36 @@
-import { assert, run, test } from "../test-support/cli.js";
+import {
+	assert,
+	CLI,
+	join,
+	mkdtempSync,
+	readdirSync,
+	rmSync,
+	run,
+	spawnSync,
+	test,
+	tmpdir,
+} from "../test-support/cli.js";
+
+test("invalid or misplaced --mode fails before touching the Codex home", () => {
+	const home = mkdtempSync(join(tmpdir(), "codex-kit-invalid-"));
+	try {
+		for (const args of [
+			["install", "--mode"],
+			["install", "--mode", "auto"],
+			["configure", "--mode", "native"],
+		]) {
+			const result = spawnSync(process.execPath, [CLI, "global", ...args], {
+				env: { ...process.env, CODEX_HOME: home },
+				encoding: "utf8",
+			});
+			assert.notEqual(result.status, 0);
+			assert.match(result.stderr, /--mode/);
+		}
+		assert.deepEqual(readdirSync(home), []);
+	} finally {
+		rmSync(home, { recursive: true, force: true });
+	}
+});
 
 test("help describes every command", () => {
 	const help = run(["--help"]).stdout;
@@ -52,8 +84,9 @@ test("help describes every command", () => {
 	);
 	assert.match(
 		help,
-		/--orchestrator MODEL\s+Set the root\/orchestrator model \(default: gpt-6\.2-sol\)/,
+		/--orchestrator MODEL\s+Set the root\/orchestrator model \(Native: gpt-6\.3-astra, Managed: gpt-6\.2-sol\)/,
 	);
+	assert.match(help, /--mode native\|managed\s+Native \(default\)/);
 	assert.match(
 		help,
 		/--reasoning-effort LEVEL\s+Set normal reasoning effort \(default: medium\)/,

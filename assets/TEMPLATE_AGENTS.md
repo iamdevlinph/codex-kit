@@ -250,9 +250,9 @@ triggered skills and selectively read references.
   Keep broadly reused code in the repository's established shared locations.
 - Complete every new or materially changed feature through a semantic pass:
   implement and stabilize it, map each responsibility to its final file, extract
-  independently understandable concerns, validate the decomposed implementation,
-  then hand it off to `code-reviewer`. Pages, routes, controllers, commands, and
-  entrypoints contain composition and orchestration only. Web page files may keep
+  independently understandable concerns, and validate the decomposed implementation.
+  Pages, routes, controllers, commands, and entrypoints contain composition and
+  orchestration only. Web page files may keep
   framework exports, metadata, loading, guards, page-level state, minimal layout
   wrappers, and imported child composition, but not child components, substantial
   UI sections, or domain logic. Independently changeable UI concerns (tables,
@@ -265,9 +265,9 @@ triggered skills and selectively read references.
   locations only when reused across features or explicitly global primitives.
   Tiny private helpers or markup may remain inline only when inseparable from the
   file's single responsibility. Do not broaden an unrelated small fix, but leave
-  any new or materially changed feature decomposed. Every completed feature gets
-  an automatic `code-reviewer` structure review; exceptions require a concrete
-  framework or tooling constraint identified in the handoff.
+  any new or materially changed feature decomposed.
+- Review every completed feature for structure. Request an independent review
+  for high-risk changes.
 - Use intent-revealing domain names. A reader should understand what a variable
   contains or what a helper guarantees at the call site without opening its
   implementation. Avoid vague transformation names such as `normalized`,

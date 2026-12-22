@@ -30,9 +30,10 @@ function runProject(args: string[], cwd: string, latest = PACKAGE.version) {
 	});
 }
 
+const nextMajor = `${Number.parseInt(PACKAGE.version, 10) + 1}.0.0`;
 for (const [command, latest] of [
-	["init", "2.0.0"],
-	["sync", "2.0.0"],
+	["init", nextMajor],
+	["sync", nextMajor],
 	["sync", "invalid"],
 ] as const) {
 	test(`project ${command} fails before writes when latest metadata is ${latest}`, () => {
@@ -43,17 +44,21 @@ for (const [command, latest] of [
 				[CLI, "project", command, "--cwd", project],
 				{
 					encoding: "utf8",
-					env: { ...process.env, CODEX_KIT_LATEST_VERSION: latest },
+					env: {
+						...process.env,
+						CODEX_HOME: join(project, ".codex-test-home"),
+						CODEX_KIT_LATEST_VERSION: latest,
+					},
 				},
 			);
 			assert.notEqual(result.status, 0);
 			assert.deepEqual(readdirSync(project), []);
-			if (latest === "2.0.0") {
+			if (latest === nextMajor) {
 				assert.match(
 					result.stderr,
 					new RegExp(`Installed: ${PACKAGE.version.replaceAll(".", "\\.")}`),
 				);
-				assert.match(result.stderr, /Latest:\s+2\.0\.0/);
+				assert.ok(result.stderr.includes(`Latest:    ${nextMajor}`));
 				assert.match(
 					result.stderr,
 					new RegExp(

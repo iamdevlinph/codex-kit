@@ -1,24 +1,23 @@
 # `@iamdevlinph/codex-kit`
 
-Portable Codex subagents, automatic task routing, and reusable project guidance.
+Choose how Codex delegates work and keep project guidance consistent across
+repositories. The CLI runs on Node.js without runtime dependencies.
 
-- Routes work automatically while keeping small tasks with the root agent.
-- Includes five managed subagents for planning, exploration, implementation, review, and quick edits.
-- Provides a stack-neutral `AGENTS.md` starting point.
-- Reconciles template updates semantically instead of replacing project guidance.
-- Preserves user-owned configuration and modified managed files.
-- Runs as a dependency-free Node.js CLI.
+> **Breaking change in v2.0.0** — Native is now the default. Codex decides
+> when to delegate and which subagents to use. To keep the v1 roles and
+> routing rules, run `codex-kit global install --mode managed` after updating
+> the CLI.
 
 ## Quick start
 
-1. Install the CLI and global Codex assets:
+1. Install the CLI and global Codex assets.
 
    ```sh
    pnpm add --global @iamdevlinph/codex-kit@latest
    codex-kit global install
    ```
 
-2. Initialize a project from its root:
+2. Initialize a project from its root.
 
    ```sh
    codex-kit project init
@@ -30,7 +29,50 @@ hook at `${CODEX_HOME:-~/.codex}/codex-kit/routing-hook.js`.
 `npm install --global @iamdevlinph/codex-kit@latest` is also supported. For
 one-off use, prefix commands with `pnpm dlx @iamdevlinph/codex-kit@latest`.
 
-## Included subagents
+## Upgrading from v1
+
+Updating the npm package leaves your installed v1 routing in place until you
+run `codex-kit global install`. The first v2 install in that Codex home
+explains the change. In an interactive terminal, press **Enter** for Native or
+select **Managed** to keep the previous behavior. In scripts, the first upgrade
+uses Native unless you specify `--mode managed`.
+
+Pass `--mode` to skip the prompt or switch modes later. Each Codex home
+remembers its selection across updates.
+
+| Goal | Command |
+| --- | --- |
+| Let Codex choose how to delegate | `codex-kit global install --mode native` |
+| Use the v1 roles and routing rules | `codex-kit global install --mode managed` |
+| Update the selected mode | `codex-kit global install` |
+| Check which mode is installed | `codex-kit global list` |
+
+Restart Codex after switching. The trusted SessionStart hook shows one
+migration reminder on startup or resume. If a project still requires a named
+agent such as `code-reviewer`, run `codex-kit project sync` there and follow the
+[reconciliation steps](#project-workflow). Switching modes leaves project
+instructions untouched.
+
+## Delegation modes
+
+| Setting | Native (default) | Managed |
+| --- | --- | --- |
+| Default root model | `gpt-6.3-astra` | `gpt-6.2-sol` |
+| Reasoning effort | Medium, low in Plan mode | Medium, low in Plan mode |
+| Delegation | Codex chooses based on the task | Kit rules select named roles |
+| Subagent models and effort | Inherit from the parent by default | Defined per role |
+| Independent review | Required for high-risk changes | Required for every feature and high-risk changes |
+| Kit hooks | SessionStart | SessionStart, UserPromptSubmit and SubagentStart |
+
+Native adds brief delegation guidance to the global `AGENTS.md`. It installs
+no custom agent definitions. Switching to Native removes unchanged Kit-owned
+roles and routing files, restores originals the Kit replaced, and preserves
+your own agents and local edits. Review any warnings about leftover files.
+If you edited the Kit block in your global `AGENTS.md`, move your changes
+outside the markers before switching. The installer stops if it would
+overwrite those edits.
+
+### Managed subagents
 
 | Subagent | Routing | Model and effort | Purpose |
 | --- | --- | --- | --- |
@@ -40,13 +82,10 @@ one-off use, prefix commands with `pnpm dlx @iamdevlinph/codex-kit@latest`.
 | `code-reviewer` | Automatic | `gpt-6.2-sol`, high | Feature structure and high-risk review |
 | `quick-implementer` | Manual | `gpt-6-luna`, medium | Small mechanical changes in one or two files |
 
-The Sol root orchestrator remains visible and owns conversation, requirement
-clarification, plan integration, implementation, and validation. In formal Plan
-mode, Astra Low performs substantive read-only planning and Sol presents the
-result. After the user selects **Implement Plan**, Sol implements the approved
-plan directly; supporting discovery and the required review may still be
-delegated. Outside Plan mode, the installed `SUBAGENT_ROUTING.md` policy routes
-work by task shape.
+In formal Plan mode, the `planner` analyzes the repository and drafts the plan.
+The root agent presents the plan and implements it after you select
+**Implement Plan**. It can still delegate discovery and review. Outside Plan
+mode, `SUBAGENT_ROUTING.md` maps tasks to the roles above.
 
 ## Project guidance included
 
@@ -82,9 +121,10 @@ stale builds print the exact command.
 | Show help | `codex-kit -h` or `codex-kit --help` |
 | Print version | `codex-kit -v` or `codex-kit --version` |
 | Install or update global assets | `codex-kit global install` |
+| Select a delegation mode | `codex-kit global install --mode native` or `codex-kit global install --mode managed` |
 | Configure model defaults | `codex-kit global configure` |
 | Inspect global setup | `codex-kit global list` |
-| Diagnose recommended tools | `codex-kit global doctor` |
+| Check the installed mode and recommended tools | `codex-kit global doctor` |
 | Show registered project statuses | `codex-kit global projects` |
 | Register an existing project | `codex-kit project register` |
 | Remove registered projects | `codex-kit global projects remove` |
@@ -94,26 +134,26 @@ stale builds print the exact command.
 | Print an explicit instruction-audit prompt | `codex-kit project audit` |
 | Check reconciliation status | `codex-kit project status` |
 | Record completed reconciliation | `codex-kit project mark-applied` |
-| Check for a package update | `codex-kit version check` |
+| Check for package and global setup updates | `codex-kit version check` |
 
 Use `codex-kit --help` for exhaustive command details.
 
 ## Device setup
 
-`global install` copies the agents, routing assets, hooks, and the
-`codex-kit-reconcile-agents` and explicit-only `codex-kit-audit-agents` skills
-into `${CODEX_HOME:-~/.codex}`. It adds only codex-kit's hook handlers and
-preserves unrelated settings and hooks.
+Both modes install the `codex-kit-reconcile-agents` and explicit-only
+`codex-kit-audit-agents` skills in `${CODEX_HOME:-~/.codex}` and preserve
+unrelated settings and hooks. A fresh installation respects existing model
+and reasoning settings in `config.toml`. When you switch modes, unchanged Kit
+defaults follow the new mode. Your overrides carry over.
 
-The default root configuration is:
+Version 1 recorded values without distinguishing a deliberate choice from an
+identical default. During migration the Kit treats values matching the v1
+defaults as defaults. To keep Sol while using Native, run
+`codex-kit global configure --orchestrator gpt-6.2-sol` after migration.
 
-```toml
-model = "gpt-6.2-sol"
-model_reasoning_effort = "medium"
-plan_mode_reasoning_effort = "low"
-```
-
-Override it explicitly when needed:
+Run `codex-kit global configure` to apply the active mode's defaults. To change
+individual settings, pass the flags you need. Missing settings use the mode's
+defaults.
 
 ```sh
 codex-kit global configure \
@@ -127,20 +167,20 @@ codex-kit creates a timestamped `config.toml` backup and records the previous
 values. `global uninstall` restores them without replacing unrelated later edits.
 Modified managed files are preserved.
 
-Use `codex-kit global list` to inspect model settings, routing and hook status,
-both skills, and installed agents. Use `codex-kit global uninstall` to remove
-package-managed global files.
+Use `codex-kit global list` to inspect the mode, model settings, routing and
+hook status, both skills, and installed agents. Use `codex-kit global uninstall`
+to remove package-managed global files.
 
 ### Recommended tools
 
 The global install also registers a startup/resume check for
 [CodeGraph](https://github.com/colbymchenry/codegraph) and
 [Ponytail](https://github.com/DietrichGebert/ponytail). Missing or disabled
-tools and missing CodeGraph project indexes produce a non-blocking warning;
-healthy setups stay silent. Review and trust the new SessionStart hook in
-`/hooks` before it can run. The checker uses local Codex inventories and
-filesystem checks, does not add model context, and never installs, enables,
-indexes, updates, or removes the recommended tools.
+tools and missing CodeGraph project indexes produce a non-blocking warning.
+Healthy setups stay silent after any migration reminder. Review and trust the
+SessionStart hook in `/hooks` before it can run. The checker uses local Codex
+inventories and filesystem checks, does not add model context, and never
+installs, enables, indexes, updates, or removes the recommended tools.
 
 ```sh
 codex-kit global doctor
@@ -232,6 +272,8 @@ existing audit workflow is the optimization entry point; there is no separate
 
 ## Options
 
+- `--mode native` or `--mode managed` selects and saves the delegation mode
+  for `global install`.
 - `--codex-home PATH` selects a Codex home for global commands instead of
   `CODEX_HOME` or `~/.codex`.
 - `--cwd PATH` selects a project directory for project commands instead of the

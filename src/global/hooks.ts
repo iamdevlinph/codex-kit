@@ -1,6 +1,7 @@
 import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { backup, isRecord, readJsonObject, readText, write } from "../files.js";
+import type { Mode } from "./mode.js";
 import type { HooksState } from "./state.js";
 
 const shellQuote = (value: string) => `'${value.replaceAll("'", `'"'"'`)}'`;
@@ -11,9 +12,41 @@ const hookCommands = (
 	commandWindows: `node ${JSON.stringify(file)}`,
 });
 
+function matchesHook(handler: unknown, state: HooksState): boolean {
+	return (
+		isRecord(handler) &&
+		((typeof handler.command === "string" &&
+			handler.command === state.command) ||
+			(typeof handler.commandWindows === "string" &&
+				handler.commandWindows === state.commandWindows))
+	);
+}
+
+export function hasHook(
+	state: HooksState | null | undefined,
+	event: "SessionStart" | "UserPromptSubmit" | "SubagentStart",
+): boolean {
+	if (!state) return false;
+	try {
+		const { hooks } = readJsonObject(state.target);
+		const groups = isRecord(hooks) ? hooks[event] : undefined;
+		return (
+			Array.isArray(groups) &&
+			groups.some(
+				(group) =>
+					isRecord(group) &&
+					Array.isArray(group.hooks) &&
+					group.hooks.some((handler) => matchesHook(handler, state)),
+			)
+		);
+	} catch {
+		return false;
+	}
+}
+
 function removeHookHandlers(
 	root: Record<string, unknown>,
-	state: Pick<HooksState, "command" | "commandWindows">,
+	state: HooksState,
 ): void {
 	const hooks = root.hooks;
 	if (!isRecord(hooks)) return;
@@ -23,21 +56,20 @@ function removeHookHandlers(
 			if (!isRecord(groupValue) || !Array.isArray(groupValue.hooks))
 				return [groupValue];
 			const handlers = groupValue.hooks.filter(
-				(handler) =>
-					!isRecord(handler) ||
-					(handler.command !== state.command &&
-						handler.commandWindows !== state.commandWindows),
+				(handler) => !matchesHook(handler, state),
 			);
+			if (handlers.length === groupValue.hooks.length) return [groupValue];
 			return handlers.length ? [{ ...groupValue, hooks: handlers }] : [];
 		});
-		if (groups.length) hooks[event] = groups;
+		if (groups.length || !groupsValue.length) hooks[event] = groups;
 		else delete hooks[event];
 	}
 }
 
 export function installRoutingHooks(
 	home: string,
-	previous?: HooksState | null,
+	previous: HooksState | null | undefined,
+	mode: Mode,
 ): HooksState {
 	const target = join(home, "hooks.json");
 	const commands = hookCommands(join(home, "codex-kit", "routing-hook.js"));
@@ -54,14 +86,16 @@ export function installRoutingHooks(
 			hooks: [{ ...handler, statusMessage: "Checking recommended tools" }],
 		},
 	];
-	hooks.UserPromptSubmit = [
-		...(Array.isArray(hooks.UserPromptSubmit) ? hooks.UserPromptSubmit : []),
-		{ hooks: [{ ...handler, statusMessage: "Loading subagent routing" }] },
-	];
-	hooks.SubagentStart = [
-		...(Array.isArray(hooks.SubagentStart) ? hooks.SubagentStart : []),
-		{ hooks: [{ ...handler, statusMessage: "Briefing delegated worker" }] },
-	];
+	if (mode === "managed") {
+		hooks.UserPromptSubmit = [
+			...(Array.isArray(hooks.UserPromptSubmit) ? hooks.UserPromptSubmit : []),
+			{ hooks: [{ ...handler, statusMessage: "Loading subagent routing" }] },
+		];
+		hooks.SubagentStart = [
+			...(Array.isArray(hooks.SubagentStart) ? hooks.SubagentStart : []),
+			{ hooks: [{ ...handler, statusMessage: "Briefing delegated worker" }] },
+		];
+	}
 	const updated = `${JSON.stringify(root, null, 2)}\n`;
 	const original = existsSync(target) ? readText(target) : "";
 	if (updated !== original) {
@@ -84,5 +118,5 @@ export function uninstallRoutingHooks(state: HooksState): void {
 	backup(state.target);
 	if (state.created && !Object.keys(root).length) rmSync(state.target);
 	else write(state.target, `${JSON.stringify(root, null, 2)}\n`);
-	console.log(`removed managed routing hooks from: ${state.target}`);
+	console.log(`removed Codex Kit hooks from: ${state.target}`);
 }

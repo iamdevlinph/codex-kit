@@ -14,7 +14,7 @@ import {
 	writeFileSync,
 } from "../test-support/cli.js";
 
-test("global install and uninstall manage only package-owned files", () => {
+test("Managed install and uninstall manage only package-owned files", () => {
 	const root = mkdtempSync(join(tmpdir(), "codex-kit-global-"));
 	const home = join(root, ".codex");
 	try {
@@ -34,7 +34,7 @@ test("global install and uninstall manage only package-owned files", () => {
 		writeFileSync(config, 'model = "gpt-5.6-sol"\n');
 		writeFileSync(hooks, `${JSON.stringify(originalHooks, null, 2)}\n`);
 		writeFileSync(join(home, "AGENTS.md"), "# Existing global guidance\n");
-		run(["global", "install", "--codex-home", home]);
+		run(["global", "install", "--mode", "managed", "--codex-home", home]);
 		assert.deepEqual(readdirSync(join(home, "agents")).sort(), [
 			"code-explorer.toml",
 			"code-reviewer.toml",
@@ -110,7 +110,7 @@ test("global install and uninstall manage only package-owned files", () => {
 		assert.doesNotMatch(installedHooks, /PreToolUse/);
 		assert.equal(
 			readFileSync(config, "utf8"),
-			'model_reasoning_effort = "medium"\nplan_mode_reasoning_effort = "low"\n\nmodel = "gpt-6.2-sol"\n',
+			'model_reasoning_effort = "medium"\nplan_mode_reasoning_effort = "low"\n\nmodel = "gpt-5.6-sol"\n',
 		);
 		assert.ok(existsSync(join(home, "codex-kit", "routing-hook.js")));
 		const reconciliationSkill = join(
@@ -478,9 +478,10 @@ test("global list summarizes model, routing, agents, and kit ownership", () => {
 	const root = mkdtempSync(join(tmpdir(), "codex-kit-list-"));
 	const home = join(root, ".codex");
 	try {
-		run(["global", "install", "--codex-home", home]);
+		run(["global", "install", "--mode", "managed", "--codex-home", home]);
 		run(["global", "configure", "--codex-home", home]);
 		const result = run(["global", "list", "--codex-home", home]);
+		assert.match(result.stdout, /Mode: Managed/);
 		assert.match(result.stdout, /Orchestrator: gpt-6\.2-sol/);
 		assert.match(result.stdout, /Reasoning effort: medium/);
 		assert.match(result.stdout, /Plan mode reasoning effort: low/);

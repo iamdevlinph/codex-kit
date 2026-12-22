@@ -1,3 +1,5 @@
+import { installedMode, needsMigration } from "./global/mode.js";
+import { loadState } from "./global/state.js";
 import { PACKAGE, REGISTRY } from "./package.js";
 
 type ParsedVersion = {
@@ -72,7 +74,25 @@ export async function getLatestVersion(): Promise<string> {
 	return fetchLatestVersion();
 }
 
-export async function checkVersion(): Promise<void> {
+export async function checkVersion(codexHome?: string): Promise<void> {
+	if (codexHome) {
+		const state = loadState(codexHome);
+		if (needsMigration(state)) {
+			console.log(
+				"Global setup still uses v1 Managed routing. Native is now the default.",
+			);
+			console.log(
+				"Run codex-kit global install to choose a mode, or codex-kit global install --mode managed to keep v1 routing.",
+			);
+		} else if (
+			installedMode(state) &&
+			compareVersions(state.version, PACKAGE.version) < 0
+		) {
+			console.log(
+				`Global setup ${state.version} is outdated. Run codex-kit global install to update it.`,
+			);
+		}
+	}
 	const latest = await getLatestVersion();
 	console.log(`Installed: ${PACKAGE.version}`);
 	console.log(`Latest:    ${latest}`);
