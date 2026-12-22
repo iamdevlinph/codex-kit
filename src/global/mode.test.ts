@@ -100,7 +100,7 @@ test("a mode change preserves edits inside the Kit block and leaves the active s
 	}
 });
 
-test("mode switches retain local changes and replace only Kit routing", () => {
+test("Native suspends custom, edited and formerly replaced agents until uninstall", () => {
 	const home = mkdtempSync(join(tmpdir(), "codex-kit-switch-"));
 	const env = { CODEX_HOME: home };
 	const install = (...args: string[]) =>
@@ -123,7 +123,10 @@ test("mode switches retain local changes and replace only Kit routing", () => {
 			JSON.stringify({ hooks: { UserPromptSubmit: local } }),
 		);
 		install();
+		assert.equal(existsSync(custom), false);
+		assert.equal(existsSync(replaced), false);
 		install("--mode", "managed", "--force");
+		assert.equal(readFileSync(custom, "utf8"), "# Personal agent\n");
 		assert.notEqual(readFileSync(replaced, "utf8"), "# Original implementer\n");
 		install();
 		assert.equal(readHooks().UserPromptSubmit.length, 2);
@@ -136,7 +139,8 @@ test("mode switches retain local changes and replace only Kit routing", () => {
 		assert.equal(readHooks().SessionStart.length, 1);
 		assert.equal(readHooks().SubagentStart, undefined);
 		assert.equal(existsSync(reviewer), false);
-		assert.equal(readFileSync(replaced, "utf8"), "# Original implementer\n");
+		for (const agent of [custom, planner, replaced])
+			assert.equal(existsSync(agent), false);
 		assert.equal(existsSync(join(home, "SUBAGENT_ROUTING.md")), false);
 		assert.doesNotMatch(readFileSync(guidance, "utf8"), /code-reviewer/);
 		run(["global", "uninstall"], { env });
@@ -144,6 +148,7 @@ test("mode switches retain local changes and replace only Kit routing", () => {
 		assert.equal(readFileSync(guidance, "utf8"), "# Personal guidance\n");
 		assert.equal(readFileSync(custom, "utf8"), "# Personal agent\n");
 		assert.equal(readFileSync(planner, "utf8"), "# Customized planner\n");
+		assert.equal(readFileSync(replaced, "utf8"), "# Original implementer\n");
 	} finally {
 		rmSync(home, { recursive: true, force: true });
 	}

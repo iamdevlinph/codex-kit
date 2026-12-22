@@ -10,6 +10,13 @@ import {
 	restoreConfig,
 	topLevelConfigEntries,
 } from "./config.js";
+import {
+	activeAgentNames,
+	checkAgentDirectories,
+	disableAgents,
+	planAgentBackups,
+	restoreDisabledAgents,
+} from "./disabled-agents.js";
 import { installGuidance, uninstallGuidance } from "./guidance.js";
 import { installRoutingHooks, uninstallRoutingHooks } from "./hooks.js";
 import { selectInstallMode } from "./migration.js";
@@ -44,17 +51,28 @@ export async function installGlobal(options: Options): Promise<void> {
 	const mode = await selectInstallMode(prior, options.mode);
 	// Check hooks before replacing the previous mode's files.
 	readJsonObject(join(home, "hooks.json"));
+	checkAgentDirectories(home, prior.disabledAgents);
+	const globalAgents = installGuidance(home, prior, mode, options.force);
+	if (mode === "managed") restoreDisabledAgents(home, prior.disabledAgents);
 	const next: GlobalState = {
 		version: prior.version,
 		mode,
-		globalAgents: installGuidance(home, prior, mode, options.force),
+		globalAgents,
 		files: installAssets(home, prior, mode, options.force),
 		hooks: installRoutingHooks(home, prior.hooks, mode),
 		config: prior.config ?? null,
 	};
 	configureInstall(options, next);
 	next.version = PACKAGE.version;
+	// Kit cleanup can restore pre-existing roles. Scan afterwards, on every
+	// Native install, and record recovery paths before moving the originals.
+	const pending = mode === "native" ? planAgentBackups(home) : [];
+	if (mode === "native") {
+		next.disabledAgents = [...pending, ...(prior.disabledAgents ?? [])];
+		for (const { name } of pending) delete next.files[`agents/${name}`];
+	}
 	saveState(home, next);
+	disableAgents(home, pending);
 	if (needsMigration(prior)) scheduleMigrationReminder(home);
 	const commitPusher = join(home, "agents", "commit-pusher.toml");
 	if (existsSync(commitPusher))
@@ -112,17 +130,17 @@ export function listGlobal(options: Options): void {
 	}
 	console.log("Custom agents:");
 	const agentsDir = join(home, "agents");
-	const agents = existsSync(agentsDir)
-		? readdirSync(agentsDir)
-				.filter((name) => name.endsWith(".toml"))
-				.sort()
-		: [];
+	const agents = activeAgentNames(home);
 	if (!agents.length) {
 		console.log("  (none)");
 		return;
 	}
 	for (const filename of agents) {
 		const file = join(agentsDir, filename);
+		if (!statSync(file, { throwIfNoEntry: false })?.isFile()) {
+			console.log(`  ${filename} — unavailable agent file`);
+			continue;
+		}
 		const contents = readText(file);
 		const record = state.files[`agents/${filename}`];
 		const managed =
@@ -157,7 +175,9 @@ export function uninstallGlobal(options: Options): void {
 		return;
 	}
 	const state = loadState(home);
+	checkAgentDirectories(home, state.disabledAgents);
 	for (const record of Object.values(state.files)) restoreFile(record);
+	restoreDisabledAgents(home, state.disabledAgents);
 	uninstallGuidance(state);
 	clearMigrationReminder(home);
 	if (state.config) restoreConfig(state.config);

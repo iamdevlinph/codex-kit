@@ -1,4 +1,3 @@
-- **Breaking change in v2.0.0** — Native is now the default. Codex chooses how to delegate, with GPT-6.3 Astra as the default root model. Run `codex-kit global install --mode managed` to keep the five v1 roles and routing rules.
-- After updating the CLI, run `codex-kit global install` and restart Codex. Upgrading from v1 prompts once in interactive terminals. Unattended upgrades default to Native. The trusted SessionStart hook shows one reminder.
-- Switch with `--mode native` or `--mode managed`. Each Codex home remembers its choice and preserves custom model settings, edited files and unrelated hooks. Check the mode with `codex-kit global list` or `codex-kit global doctor`.
-- For projects that still require a named reviewer, run `codex-kit project sync` and follow the reconciliation prompt to adopt the shared review guidance.
+- **Already using Native in v2.0.0?** After updating the CLI, run `codex-kit global install` and restart Codex. Native now backs up and disables leftover global custom agents, including locally edited roles.
+- Check disabled agents with `codex-kit global list` or `codex-kit global doctor`. Backups live under `codex-kit/disabled-agents/` in your Codex home. Project agents stay untouched.
+- Run `codex-kit global install --mode managed` or `codex-kit global uninstall` to restore disabled agents. If a filename conflicts, the Kit keeps both versions and reports the backup path.

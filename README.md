@@ -3,10 +3,11 @@
 Choose how Codex delegates work and keep project guidance consistent across
 repositories. The CLI runs on Node.js without runtime dependencies.
 
-> **Breaking change in v2.0.0** — Native is now the default. Codex decides
-> when to delegate and which subagents to use. To keep the v1 roles and
-> routing rules, run `codex-kit global install --mode managed` after updating
-> the CLI.
+> **Upgrading to v2.0.1?** After updating the CLI, run
+> `codex-kit global install` and restart Codex. Native now backs up and
+> disables global custom agents, even if you already chose Native in v2.0.0.
+> To keep your custom agents active and use the v1 routing rules, run
+> `codex-kit global install --mode managed` instead.
 
 ## Quick start
 
@@ -32,10 +33,11 @@ one-off use, prefix commands with `pnpm dlx @iamdevlinph/codex-kit@latest`.
 ## Upgrading from v1
 
 Updating the npm package leaves your installed v1 routing in place until you
-run `codex-kit global install`. The first v2 install in that Codex home
-explains the change. In an interactive terminal, press **Enter** for Native or
-select **Managed** to keep the previous behavior. In scripts, the first upgrade
-uses Native unless you specify `--mode managed`.
+run `codex-kit global install`. Native became the default in v2.0.0.
+The first v2 install in that Codex home explains the change. In an interactive
+terminal, press **Enter** for Native or select **Managed** to keep the previous
+behavior. In scripts, the first upgrade uses Native unless you specify
+`--mode managed`.
 
 Pass `--mode` to skip the prompt or switch modes later. Each Codex home
 remembers its selection across updates.
@@ -60,17 +62,33 @@ instructions untouched.
 | Default root model | `gpt-6.3-astra` | `gpt-6.2-sol` |
 | Reasoning effort | Medium, low in Plan mode | Medium, low in Plan mode |
 | Delegation | Codex chooses based on the task | Kit rules select named roles |
+| Global custom agents | Backed up and disabled on install | Restored alongside the Kit roles |
 | Subagent models and effort | Inherit from the parent by default | Defined per role |
 | Independent review | Required for high-risk changes | Required for every feature and high-risk changes |
 | Kit hooks | SessionStart | SessionStart, UserPromptSubmit and SubagentStart |
 
-Native adds brief delegation guidance to the global `AGENTS.md`. It installs
-no custom agent definitions. Switching to Native removes unchanged Kit-owned
-roles and routing files, restores originals the Kit replaced, and preserves
-your own agents and local edits. Review any warnings about leftover files.
 If you edited the Kit block in your global `AGENTS.md`, move your changes
 outside the markers before switching. The installer stops if it would
 overwrite those edits.
+
+### Native and custom agents
+
+Native adds brief delegation guidance to the global `AGENTS.md`. Each Native
+install removes unchanged Kit roles and routing files, then moves the remaining
+global `agents/*.toml` files into `codex-kit/disabled-agents/` under your Codex
+home (usually `~/.codex`). This includes custom roles such as `planner.toml`
+and locally edited roles. Project agents and files you disabled manually,
+such as `planner.toml.disabled`, stay in place.
+
+The installer names the agents it disables. To review them later, run
+`codex-kit global list` or `codex-kit global doctor`. If you add another
+global agent while using Native, run `codex-kit global install` again to
+disable it. Startup hooks leave your agent files alone.
+
+Switching to Managed or running `codex-kit global uninstall` restores the
+disabled agents. If a file already occupies the original path, the Kit keeps
+that file in place and prints the backup location so you can compare both
+versions.
 
 ### Managed subagents
 
@@ -128,7 +146,7 @@ stale builds print the exact command.
 | Show registered project statuses | `codex-kit global projects` |
 | Register an existing project | `codex-kit project register` |
 | Remove registered projects | `codex-kit global projects remove` |
-| Remove package-managed global files | `codex-kit global uninstall` |
+| Remove Kit files and restore disabled agents | `codex-kit global uninstall` |
 | Initialize project guidance | `codex-kit project init` |
 | Refresh the project template | `codex-kit project sync` |
 | Print an explicit instruction-audit prompt | `codex-kit project audit` |
@@ -167,9 +185,8 @@ codex-kit creates a timestamped `config.toml` backup and records the previous
 values. `global uninstall` restores them without replacing unrelated later edits.
 Modified managed files are preserved.
 
-Use `codex-kit global list` to inspect the mode, model settings, routing and
-hook status, both skills, and installed agents. Use `codex-kit global uninstall`
-to remove package-managed global files.
+Use `codex-kit global list` to inspect the mode, model settings, hooks, skills,
+and active or disabled agents.
 
 ### Recommended tools
 

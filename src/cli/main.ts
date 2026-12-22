@@ -33,7 +33,7 @@ Commands:
   global projects      Show reconciliation status for registered projects.
   global projects remove
                        Interactively remove registered project records.
-  global uninstall     Restore managed config values and remove package-owned files.
+  global uninstall     Restore managed config values and disabled agents, then remove Kit files.
   project init         Initialize project files after checking the latest npm release.
   project sync         Refresh the template after checking the latest npm release.
   project audit        Print an explicit project-instruction audit prompt.
@@ -50,7 +50,8 @@ Options by command:
     --force            Replace modified files managed by codex-kit.
     --mode native|managed
                        Native (default) lets Codex choose how to delegate.
-                       Managed installs five roles and v1 routing rules.
+                       Native backs up and disables global custom agents.
+                       Managed restores those agents and installs v1 routing.
                        Later installs remember the selected mode per Codex home.
     Model and effort flags from global configure are also available here.
 

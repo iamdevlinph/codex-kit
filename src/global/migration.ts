@@ -22,6 +22,7 @@ export async function selectInstallMode(
 Your previous setup used Managed routing.
 
 Native    Codex chooses how to delegate. Default model: ${MODEL_DEFAULTS.native.orchestrator}
+          Backs up and disables global custom agents.
 Managed   Keep the five v1 roles and rules. Default model: ${MODEL_DEFAULTS.managed.orchestrator}
 
 Custom settings carry over. Values matching v1 defaults follow the new mode.

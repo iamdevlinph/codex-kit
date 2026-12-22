@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { read, sha256 } from "../files.js";
 import {
@@ -29,13 +29,17 @@ export function installAssets(
 ): GlobalState["files"] {
 	const files: GlobalState["files"] = {};
 	function install(key: string, source: string) {
-		const record = installFile(
-			source,
-			assetTarget(home, key),
-			key,
-			prior,
-			force,
-		);
+		const target = assetTarget(home, key);
+		// A restored agent can be a relative or dangling link. Treat the link
+		// as user-owned, even when its destination matches a built-in role.
+		if (
+			key.startsWith("agents/") &&
+			lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink()
+		) {
+			console.warn(`Preserved linked custom agent: ${target}`);
+			return;
+		}
+		const record = installFile(source, target, key, prior, force);
 		if (record) files[key] = record;
 	}
 	if (mode === "managed") {
@@ -50,6 +54,11 @@ export function installAssets(
 	install("routing-hook", ROUTING_HOOK_FILE);
 	for (const [key, record] of Object.entries(prior.files)) {
 		if (key in files || record.ownership === "preexisting") continue;
+		if (
+			key.startsWith("agents/") &&
+			!lstatSync(record.target, { throwIfNoEntry: false })?.isFile()
+		)
+			continue;
 		if (
 			!existsSync(record.target) ||
 			sha256(read(record.target)) !== record.hash ||

@@ -209,9 +209,17 @@ global install and uninstall preserve it.
 
 Native writes brief delegation guidance to the global `AGENTS.md`. Codex
 chooses how to parallelize work. Keep the Kit's named roles, fixed deadlines,
-and routing hooks exclusive to Managed. When switching to Native, use recorded
-ownership and content hashes to remove unchanged Kit assets, restore previous
-files and flag local edits.
+and routing hooks exclusive to Managed. On every Native install, including
+upgrades from v2.0.0 Native, use ownership records and hashes to remove
+unchanged Kit assets and restore files they replaced. Then move remaining
+global `agents/*.toml` definitions into `codex-kit/disabled-agents/` under
+the selected Codex home. Report each disabled file during install and in
+`global list` and `global doctor`. Keep diagnostics and startup hooks from
+moving agents. Leave project agents and manually disabled files untouched.
+
+Restore disabled agents on a switch to Managed or on uninstall. Preserve any
+new file at the original path, retain the conflicting backup, and print its
+location. Repeated installs must keep earlier backups recoverable.
 
 Managed installs the five role definitions. Its `UserPromptSubmit` hook
 injects the routing policy, and `SubagentStart` briefs workers. Keep each
@@ -282,8 +290,10 @@ Test fresh homes, first upgrades from v1, repeat installs and switches in both
 directions. Check that the migration prompt and reminder appear only when
 applicable. Verify the active mode with `global list` and `global doctor`, and
 check that `version check` distinguishes the CLI from outdated global assets.
-After switching, uninstall and confirm that original files and unrelated
-hooks survive.
+Include a v2.0.0 Native home with a leftover custom agent. Verify that a
+plain `global install` disables it, then exercise restoration through both
+Managed and uninstall. Cover a conflicting file and confirm that both
+versions survive alongside unrelated hooks.
 
 The semantic fixtures under `src/test-fixtures/context-optimization/` encode
 acceptable ownership, preservation, reference, routing, and no-op outcomes.

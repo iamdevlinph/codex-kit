@@ -1,7 +1,8 @@
-import { copyFileSync, existsSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, lstatSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { backup, isRecord, read, readText, sha256, write } from "../files.js";
 import { PACKAGE } from "../package.js";
+import { type DisabledAgent, isDisabledAgent } from "./disabled-agents.js";
 import { isMode, type Mode, STATE_FILE } from "./mode.js";
 
 export type ConfigKey =
@@ -33,6 +34,7 @@ export interface FileRecord {
 export interface GlobalState {
 	version: string;
 	mode?: Mode;
+	disabledAgents?: DisabledAgent[];
 	files: Record<string, FileRecord>;
 	globalAgents?: { target: string; hash?: string } | null;
 	hooks?: HooksState | null;
@@ -91,6 +93,9 @@ export function loadState(home: string): GlobalState {
 		!isRecord(state.files) ||
 		Array.isArray(state.files) ||
 		typeof state.version !== "string" ||
+		(state.disabledAgents !== undefined &&
+			(!Array.isArray(state.disabledAgents) ||
+				!state.disabledAgents.every(isDisabledAgent))) ||
 		(state.mode !== undefined && !isMode(state.mode))
 	)
 		throw new Error(
@@ -156,7 +161,10 @@ export function installFile(
 
 export function restoreFile(record: FileRecord): void {
 	const { target } = record;
-	if (!existsSync(target) || sha256(read(target)) !== record.hash) {
+	if (
+		!lstatSync(target, { throwIfNoEntry: false })?.isFile() ||
+		sha256(read(target)) !== record.hash
+	) {
 		console.warn(`preserved modified or missing file: ${target}`);
 	} else if (record.ownership === "created") {
 		rmSync(target);
