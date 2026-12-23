@@ -23,11 +23,11 @@ test("publishing targets public npm through trusted publishing", () => {
 	});
 	assert.equal(manifest.files?.includes("MAINTAINERS.md"), false);
 	assert.equal(manifest.engines?.node, ">=20");
-	assert.equal(manifest.license, "ISC");
+	assert.equal(manifest.license, "MIT");
 	assert.equal(existsSync(join(ROOT, ".npmrc")), false);
 	assert.equal(existsSync(join(ROOT, "package-lock.json")), false);
 	const license = readFileSync(join(ROOT, "LICENSE"), "utf8");
-	assert.match(license, /ISC License/);
+	assert.match(license, /^MIT License\n/);
 	assert.doesNotMatch(
 		license,
 		/only to files included|repository-only|proprietary/,

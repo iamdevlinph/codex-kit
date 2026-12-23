@@ -50,7 +50,7 @@
 		"vitest": "4.1.11"
 	},
 	"packageManager": "pnpm@11.5.2",
-	"license": "ISC",
+	"license": "MIT",
 	"lint-staged": {
 		"*": [
 			"biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"

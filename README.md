@@ -328,7 +328,7 @@ code.
 ## Security and license
 
 See [SECURITY.md](SECURITY.md) for supported versions and private vulnerability
-reporting. This repository and package use the [ISC License](LICENSE).
+reporting. This repository and package use the [MIT License](LICENSE).
 
 ## References
 

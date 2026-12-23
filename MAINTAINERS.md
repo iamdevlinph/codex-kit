@@ -12,7 +12,7 @@ The GitHub repository and npm package are public. Everything listed by
 npm always includes the root `LICENSE`, `README.md`, `package.json`, and
 executable named by `bin`, regardless of the `files` allowlist.
 `MAINTAINERS.md`, source, tests, and repository instructions must remain outside
-that allowlist. The entire repository is covered by ISC.
+that allowlist.
 
 The repository URL is visible in npm metadata because Trusted Publishing
 requires `package.json#repository.url` to match the GitHub repository exactly.
@@ -51,8 +51,8 @@ it discovers `tsconfig.json`.
 Use the public GitHub repository named `iamdevlinph/codex-kit`. Keep the npm
 package name and GitHub namespace lowercase.
 
-All repository files are licensed under ISC. Keep the root `LICENSE` and
-package metadata synchronized.
+The repository and npm package use the MIT License. Keep the root `LICENSE`
+and package metadata synchronized.
 
 ## Initial npm publication
 
