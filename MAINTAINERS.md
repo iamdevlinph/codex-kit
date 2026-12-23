@@ -147,6 +147,35 @@ workflow reuses it; if npm already contains the version, it continues with the
 GitHub Release. A manual push of the matching `v*` tag remains the recovery path.
 The workflow never moves an existing tag.
 
+## Working across both kits
+
+Treat a shared request as work in both repositories. Keep independent release
+versions. Use sibling checkouts and read each repository's `AGENTS.md`.
+Edit only Codex Kit's root `TEMPLATE_AGENTS.md`. From Claude Kit run
+
+```sh
+pnpm sync:shared ../codex-kit
+pnpm check:shared ../codex-kit
+```
+
+The sync command updates Claude Kit's root and packaged copies together.
+It stops on conflicting local edits. Without a path it reads Codex Kit's
+public `main`. Both commands accept `--ref <commit-or-tag>` for a specific
+revision. Only maintainer commands fetch the template. Package builds use
+their checked-in snapshot and project commands use the packaged asset.
+
+Build both kits and run `pnpm check:parity` in Codex Kit. Pass the path to the
+Claude Kit checkout when it lives elsewhere. The check runs the built CLIs in
+both orders on an isolated project fixture, verifies existing guidance and
+separate reconciliation state, and exercises repeat sync. Semantic review
+of project instructions still belongs to the reconciliation workflow.
+
+For paired releases that change the template, publish Codex Kit first.
+Check the public source with `pnpm check:shared` from Claude Kit before
+pushing its release. The new Claude Kit release job compares both copies
+with Codex Kit's main branch before building. Tagged retries use the
+original snapshots.
+
 ## Promote a reusable guideline
 
 Choose the narrowest scope:
@@ -165,12 +194,10 @@ When a project reveals a reusable guideline:
 
 1. Add any immediately needed project-specific wording to that project's
    `AGENTS.md`.
-2. Generalize the rule in the project's `TEMPLATE_AGENTS.md`, removing local
-   paths, commands, integrations, and exceptions.
-3. Merge only that generalized change into the root `TEMPLATE_AGENTS.md` here;
-   the build copies it into `assets/TEMPLATE_AGENTS.md`.
-4. Run the full verification commands and publish a new package version.
-5. Run `project sync` in downstream projects.
+2. Generalize the rule in the canonical root `TEMPLATE_AGENTS.md` here.
+3. Sync Claude Kit and validate both packages as described above.
+4. Release both packages when authorized.
+5. Refresh the template in downstream projects after upgrading.
 6. Ask Codex to reconcile each `AGENTS.md` and applicable project skills under
    `.agents/skills`, review the result, then run `project mark-applied`.
 

@@ -3,12 +3,11 @@
 Choose how Codex delegates work and keep project guidance consistent across
 repositories. The CLI runs on Node.js without runtime dependencies.
 
-> **Upgrading to v2.0.2?** After updating the CLI, run
-> `codex-kit global install` and restart Codex. Native Plan mode and the
-> Managed planner now default to medium effort on GPT-6.3 Astra. The Managed
-> root stays at low in Plan mode. Explicit overrides and local edits carry over.
-> Native backs up and disables global custom agents. To keep them active,
-> run `codex-kit global install --mode managed`.
+> **Upgrading to v2.1.0?** Run `codex-kit global install` and restart Codex.
+> Run `codex-kit project sync` in existing projects and follow the printed
+> prompt to apply the shared efficiency and review guidance. Native keeps
+> delegation flexible. Use `codex-kit global install --mode managed` for
+> named agents and routing rules.
 
 ## Quick start
 
@@ -107,9 +106,22 @@ The root agent presents the plan and implements it after you select
 **Implement Plan**. It can still delegate discovery and review. Outside Plan
 mode, `SUBAGENT_ROUTING.md` maps tasks to the roles above.
 
-## Project guidance included
+## Shared project guidance
 
-The canonical [project guidance template](TEMPLATE_AGENTS.md) provides reusable
+Codex Kit owns the [canonical template](https://github.com/iamdevlinph/codex-kit/blob/main/TEMPLATE_AGENTS.md).
+Both packages bundle the same snapshot. A project can use different modes
+in the two tools and keep one `AGENTS.md`. Each kit tracks reconciliation
+separately. Update both CLIs before syncing a shared project, then reconcile
+each kit's prompt once. Later mode switches only change your global setup.
+
+The shared guidance asks for a brief review after substantial work. Reuse
+valid checks, keep required verification, and retain durable lessons in the
+relevant instructions. Report useful findings or requested metrics only
+when task-level evidence supports them. The kits collect no usage telemetry.
+
+### What the template covers
+
+The [bundled project guidance](TEMPLATE_AGENTS.md) provides reusable
 defaults for coding agents across these themes:
 
 - instruction scope, local adaptation, and specialized project skills;

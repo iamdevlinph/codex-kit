@@ -124,6 +124,12 @@ test("project sync keeps AGENTS.md separate and prints skill-aware reconciliatio
 		const template = readFileSync(join(project, "TEMPLATE_AGENTS.md"), "utf8");
 		assert.equal(template, readFileSync(TEMPLATE_FILE, "utf8"));
 		assert.match(template, /Shared Agent Defaults/);
+		assert.match(template, /## Efficiency Review/);
+		assert.match(template, /reliable task-level\s+data/);
+		assert.doesNotMatch(
+			template,
+			/code-reviewer|\bapply_patch\b|\.agents\/skills|\.claude\/skills/,
+		);
 		assert.match(template, /Instructions And Skills/);
 		assert.match(template, /smallest safe baseline/);
 		assert.match(

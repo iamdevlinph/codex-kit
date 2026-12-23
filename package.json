@@ -1,6 +1,6 @@
 {
 	"name": "@iamdevlinph/codex-kit",
-	"version": "2.0.2",
+	"version": "2.1.0",
 	"description": "Native or managed Codex delegation and reusable project guidance.",
 	"type": "module",
 	"bin": {
@@ -15,6 +15,7 @@
 		"bin"
 	],
 	"scripts": {
+		"check:parity": "node scripts/check-kit-parity.mjs",
 		"build": "pnpm exec tsc -p tsconfig.json --noEmit && node scripts/build.mjs",
 		"typecheck": "pnpm exec tsc -p tsconfig.json --noEmit && pnpm exec tsc -p tsconfig.test.json --noEmit",
 		"test": "pnpm run build && pnpm exec vitest run && node --test .agents/skills/codex-kit-release/release.node-test.mjs",

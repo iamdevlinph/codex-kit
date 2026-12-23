@@ -66,8 +66,8 @@ product context, and local conventions in the project's active `AGENTS.md`.
 - Keep each rule or decision in one authoritative owner where practical. A
   concise always-on safeguard may intentionally reinforce a detailed
   conditional procedure, but do not duplicate the full procedure.
-- Use project skills under `.agents/skills/<skill-name>/SKILL.md` for repeatable,
-  task-specific workflows or detailed guidance needed only for matching tasks.
+- Use the active tool's project skill directory for repeatable, task-specific
+  workflows. Reuse shared references across tools and preserve existing routes.
 - In existing projects, review large task-specific procedures in `AGENTS.md`.
   When a procedure is reusable and conditionally relevant, extract it into a
   project skill and leave a concise routing rule in `AGENTS.md`.
@@ -88,21 +88,18 @@ product context, and local conventions in the project's active `AGENTS.md`.
 
 ## Template Maintenance
 
-- `TEMPLATE_AGENTS.md` is a staged reference copy of codex-kit's reusable
-  instructions, not active project guidance. Active repository guidance lives
-  in `AGENTS.md` and applicable project skills under `.agents/skills`.
-- When the template is refreshed, `codex-kit project status` reports
-  `reconciliation required`, or a user requests template sync or mark-applied,
-  use the global `$codex-kit-reconcile-agents` skill. It compares the template
-  with `AGENTS.md`, project state, and existing skills; preserves local rules;
-  applies only relevant reusable changes; validates them; and marks applied
-  only after success.
-- Keep project-specific rules out of `TEMPLATE_AGENTS.md`. Treat local template
-  edits as candidates that must be generalized and promoted to the canonical
-  `assets/TEMPLATE_AGENTS.md` in the codex-kit repository. Updating `AGENTS.md`
-  does not update either template automatically.
-- Keep project-specific context out of the packaged template; keep only
-  reusable cross-project rules here.
+- Treat `TEMPLATE_AGENTS.md` as a staged reference. Keep active project
+  guidance in `AGENTS.md` and the applicable project skills.
+- After a template refresh, when `project status` reports `reconciliation
+  required`, or on a sync or mark-applied request, use the active kit's
+  reconciliation skill. Preserve local rules and other tools' guidance, merge
+  shared instructions once, validate, and record only the active kit's state.
+- Keep delegation modes, named agent assignments, model settings, and
+  tool-specific editing commands in the active tool's configuration or
+  skills. Preserve explicit project exceptions.
+- Propose reusable changes against the root `TEMPLATE_AGENTS.md` in
+  `iamdevlinph/codex-kit`, the source for both kits. A project sync can
+  replace local template edits. Keep local exceptions in `AGENTS.md`.
 - When a request introduces a reusable workflow preference, convention, agent
   behavior, tooling default, or safety rule, tell the user it appears
   template-level and update the current project's active instructions when
@@ -266,8 +263,9 @@ triggered skills and selectively read references.
   Tiny private helpers or markup may remain inline only when inseparable from the
   file's single responsibility. Do not broaden an unrelated small fix, but leave
   any new or materially changed feature decomposed.
-- Review every completed feature for structure. Request an independent review
-  for high-risk changes.
+- Review every completed feature for structure, correctness, maintainability,
+  and project conventions. Require independent review for high-risk changes.
+  Follow the active delegation policy when assigning reviews.
 - Use intent-revealing domain names. A reader should understand what a variable
   contains or what a helper guarantees at the call site without opening its
   implementation. Avoid vague transformation names such as `normalized`,
@@ -334,10 +332,26 @@ triggered skills and selectively read references.
   explicit request.
 - Never run destructive Git commands such as `git reset --hard` or
   `git checkout --` without explicit approval.
-- Use `apply_patch` for manual edits.
-- Prefer `rg` and `rg --files` for approved searches.
+- Use the active tool's approved editing and search facilities.
 - Keep final responses concise and state what was verified or which manual
   verification commands were suggested.
+
+## Efficiency Review
+
+- After each substantial task, briefly identify avoidable investigation,
+  repeated checks, unnecessary delegation, excessive context, or fragmented
+  commits. Reuse evidence while the relevant inputs and environment are
+  unchanged. Repeat checks when risk, changes, or required validation warrant it.
+- Consider a lower-cost model or effort only when it preserves quality and
+  fits the active policy and user settings. Keep required reviews, verification,
+  and safety checks intact.
+- Apply proven lessons to future work. When in scope, consolidate durable
+  improvements in the owning instruction or workflow skill. Otherwise propose
+  the change. Skip per-task logs and routine edits to project guidance.
+- Keep the review quiet unless there is an actionable finding or the user
+  asks. Report elapsed time, tokens, or cost only from reliable task-level
+  data. Label estimates and their basis. Never guess or spend extra runs
+  measuring usage.
 
 ## Completion Report
 

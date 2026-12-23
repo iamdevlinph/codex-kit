@@ -128,14 +128,8 @@ export function installFile(
 	const targetHash = sha256(read(target));
 	if (targetHash === sourceHash) {
 		console.log(`unchanged: ${target}`);
-		return (
-			previous ?? {
-				target,
-				hash: sourceHash,
-				ownership: "preexisting",
-				backup: null,
-			}
-		);
+		if (previous?.target === target) return { ...previous, hash: sourceHash };
+		return { target, hash: sourceHash, ownership: "preexisting", backup: null };
 	}
 	const safelyOwned =
 		previous &&

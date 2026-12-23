@@ -43,6 +43,24 @@ test("upgrading a copied home cannot change files in the original installation",
 	}
 });
 
+test("invalid hook arrays fail before the installer changes the home", () => {
+	const home = mkdtempSync(join(tmpdir(), "codex-kit-hook-array-"));
+	try {
+		writeFileSync(join(home, "hooks.json"), "[]");
+		const result = spawnSync(
+			process.execPath,
+			[CLI, "global", "install", "--codex-home", home],
+			{ encoding: "utf8" },
+		);
+		assert.notEqual(result.status, 0);
+		assert.match(result.stderr, /must contain a JSON object/);
+		assert.deepEqual(readdirSync(home), ["hooks.json"]);
+		assert.equal(readFileSync(join(home, "hooks.json"), "utf8"), "[]");
+	} finally {
+		rmSync(home, { recursive: true, force: true });
+	}
+});
+
 test("fresh installs use Native guidance without managed routing or roles", () => {
 	const home = mkdtempSync(join(tmpdir(), "codex-kit-native-"));
 	const env = { CODEX_HOME: home, PATH: "" };

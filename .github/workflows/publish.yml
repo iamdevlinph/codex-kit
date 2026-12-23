@@ -46,6 +46,9 @@ jobs:
         run: pnpm run typecheck
       - if: steps.release.outputs.state != 'skip'
         run: pnpm test
+      - name: Verify the committed template matches the build
+        if: steps.release.outputs.state == 'new'
+        run: git diff --exit-code -- assets/TEMPLATE_AGENTS.md
       - if: steps.release.outputs.state != 'skip'
         run: pnpm run pack:check
 

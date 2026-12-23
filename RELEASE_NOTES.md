@@ -1,2 +1,3 @@
-- Native Plan mode and the Managed planner now default to medium reasoning effort on GPT-6.3 Astra. The Managed root keeps low effort in Plan mode.
-- After updating the CLI, run `codex-kit global install` and restart Codex. The installer updates unchanged defaults and preserves explicit overrides and local edits.
+- Share one project template with Claude Kit. Review substantial tasks for avoidable work, reuse valid checks, and retain proven lessons without creating a task log.
+- Keep delegation and model choices in the active mode. Refresh global skills with `codex-kit global install`, then run `codex-kit project sync` and reconcile existing projects once.
+- Include the MIT license in the published package.

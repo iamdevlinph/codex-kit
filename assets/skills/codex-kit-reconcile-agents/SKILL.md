@@ -33,6 +33,12 @@ description: Reconcile a refreshed TEMPLATE_AGENTS.md with project guidance, opt
    extract coherent independently relevant content; add precise routing; then
    shorten indexes only where preservation and discoverability remain clear.
    Preserve stronger applicable local requirements and report conflicts.
+   Merge the brief post-task efficiency review into the existing completion
+   or verification rules once. Preserve quality gates and limits on reporting
+   usage. Remove obsolete template-imposed named roles or mode settings while
+   preserving deliberate project exceptions. Keep the active delegation policy
+   global. Preserve other tools' skill routes and bookkeeping.
+   Use `.agents/skills` for new Codex project skills.
 5. Keep repository identity, universal requirements, critical authorization and
    safety restrictions, and concise routing in `AGENTS.md`. A concise safeguard
    may reinforce a detailed conditional workflow, but detailed database,

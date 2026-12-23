@@ -75,9 +75,11 @@ export async function getLatestVersion(): Promise<string> {
 }
 
 export async function checkVersion(codexHome?: string): Promise<void> {
+	let staleSetup = false;
 	if (codexHome) {
 		const state = loadState(codexHome);
 		if (needsMigration(state)) {
+			staleSetup = true;
 			console.log(
 				"Global setup still uses v1 Managed routing. Native is now the default.",
 			);
@@ -88,6 +90,7 @@ export async function checkVersion(codexHome?: string): Promise<void> {
 			installedMode(state) &&
 			compareVersions(state.version, PACKAGE.version) < 0
 		) {
+			staleSetup = true;
 			console.log(
 				`Global setup ${state.version} is outdated. Run codex-kit global install to update it.`,
 			);
@@ -98,7 +101,11 @@ export async function checkVersion(codexHome?: string): Promise<void> {
 	console.log(`Latest:    ${latest}`);
 	const comparison = compareVersions(PACKAGE.version, latest);
 	if (comparison === 0) {
-		console.log("codex-kit is up to date.");
+		console.log(
+			staleSetup
+				? "The CLI is current. Global assets still need an update."
+				: "codex-kit is up to date.",
+		);
 		return;
 	}
 	if (comparison > 0) {

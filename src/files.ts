@@ -10,7 +10,7 @@ import {
 import { dirname } from "node:path";
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
-	typeof value === "object" && value !== null;
+	typeof value === "object" && value !== null && !Array.isArray(value);
 export const sha256 = (data: string | Buffer) =>
 	createHash("sha256").update(data).digest("hex");
 export const read = (file: string): Buffer => readFileSync(file);

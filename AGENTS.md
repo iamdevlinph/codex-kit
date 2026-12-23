@@ -11,6 +11,22 @@
 - Keep reusable template rules project-agnostic. Project names, local paths,
   integrations, and exceptions belong only in the affected project's `AGENTS.md`.
 
+## Cross-kit development
+
+- Apply feature requests and shared fixes to both `iamdevlinph/codex-kit` and
+  `iamdevlinph/claude-kit` by default, whichever repository the task starts
+  in. Scope work to one kit only for an explicit request or platform-specific
+  behavior. Explain intentional differences and report any blocked counterpart.
+- Open the other checkout and read its `AGENTS.md` before paired edits. Use
+  equivalent observable behavior and tests while keeping model configuration,
+  hook formats, agent files, and skill discovery native to each platform.
+- Edit shared guidance only in this repository's root `TEMPLATE_AGENTS.md`.
+  From the Claude Kit checkout run `pnpm sync:shared ../codex-kit`, then
+  `pnpm check:shared ../codex-kit`. Build both and run `pnpm check:parity`
+  here with sibling checkouts. Verify both packages independently.
+- Keep versions independent. Follow each repository's release and publishing
+  rules. A paired change alone grants no permission to commit or publish.
+
 ## Working conventions
 
 - Before planning, classify the requested work and required validation; revisit
@@ -59,6 +75,10 @@
   explicit request, and never run destructive Git commands such as
   `git reset --hard` or `git checkout --` without explicit approval.
 - Use `apply_patch` for manual edits and prefer `rg` or `rg --files` for searches.
+
+- After substantial tasks, briefly review avoidable work. Apply proven lessons
+  in the owning guidance when in scope. Preserve quality checks, skip routine
+  logs and use reliable task-level evidence for any usage figures.
 
 ## Implementation constraints
 
