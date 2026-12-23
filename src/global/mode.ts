@@ -9,7 +9,7 @@ export const MODEL_DEFAULTS = {
 	native: {
 		orchestrator: "gpt-6.3-astra",
 		reasoningEffort: "medium",
-		planReasoningEffort: "low",
+		planReasoningEffort: "medium",
 	},
 	managed: {
 		orchestrator: "gpt-6.2-sol",

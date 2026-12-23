@@ -188,9 +188,13 @@ omits `--mode`. Scripts that need v1 routing should pass `--mode managed`.
 Save the choice after a successful installation and schedule one reminder for
 the next trusted SessionStart.
 
-Keep the model defaults in `src/global/mode.ts` synchronized with `README.md`.
-`global install` preserves existing user settings and updates unchanged Kit
-defaults when switching modes. `global configure` applies the active mode's
+Keep root defaults in `src/global/mode.ts` and the Managed planner in
+`assets/agents/planner.toml` synchronized with `README.md` and CLI help.
+Native Plan mode and the Managed planner default to medium effort. The
+Managed root defaults to low in Plan mode. On upgrades and mode switches,
+`global install` updates unchanged Kit defaults and preserves explicit
+settings, including values equal to an old default, and locally edited agents.
+`global configure` applies the active mode's
 defaults when called without model flags. With flags it changes the selected
 values and fills missing settings. Preserve original values for `model`,
 `model_reasoning_effort` and `plan_mode_reasoning_effort` across switches so

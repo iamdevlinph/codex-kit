@@ -1,3 +1,4 @@
+import { sha256 } from "../files.js";
 import {
 	assert,
 	existsSync,
@@ -300,7 +301,7 @@ test("Managed install and uninstall manage only package-owned files", () => {
 			),
 		);
 		assert.match(plannerInstructions, /gpt-6\.3-astra/);
-		assert.match(plannerInstructions, /model_reasoning_effort = "low"/);
+		assert.match(plannerInstructions, /model_reasoning_effort = "medium"/);
 		assert.match(plannerInstructions, /sandbox_mode = "read-only"/);
 		assert.match(plannerInstructions, /Never edit files or implement the plan/);
 		assert.match(plannerInstructions, /three minutes/);
@@ -474,6 +475,38 @@ for (const [name, expected] of [
 	});
 }
 
+test("Managed upgrade refreshes the Kit planner and keeps the root Plan effort low", () => {
+	const home = mkdtempSync(join(tmpdir(), "codex-kit-planner-upgrade-"));
+	try {
+		const planner = join(home, "agents", "planner.toml");
+		const previous =
+			'name = "planner"\nmodel = "gpt-6.3-astra"\nmodel_reasoning_effort = "low"\n';
+		mkdirSync(join(home, "agents"));
+		writeFileSync(planner, previous);
+		writeFileSync(
+			join(home, ".codex-kit-state.json"),
+			JSON.stringify({
+				version: "2.0.1",
+				mode: "managed",
+				files: {
+					"agents/planner.toml": {
+						target: planner,
+						hash: sha256(previous),
+						ownership: "created",
+						backup: null,
+					},
+				},
+			}),
+		);
+		run(["global", "install", "--codex-home", home]);
+		const list = run(["global", "list", "--codex-home", home]).stdout;
+		assert.match(list, /Plan mode reasoning effort: low/);
+		assert.match(list, /planner — gpt-6\.3-astra, medium \(managed\)/);
+	} finally {
+		rmSync(home, { recursive: true, force: true });
+	}
+});
+
 test("global list summarizes model, routing, agents, and kit ownership", () => {
 	const root = mkdtempSync(join(tmpdir(), "codex-kit-list-"));
 	const home = join(root, ".codex");
@@ -498,7 +531,7 @@ test("global list summarizes model, routing, agents, and kit ownership", () => {
 			/code-reviewer — gpt-6\.2-sol, high \(managed\)/,
 		);
 		assert.match(result.stdout, /implementer — gpt-6\.2-sol, high \(managed\)/);
-		assert.match(result.stdout, /planner — gpt-6\.3-astra, low \(managed\)/);
+		assert.match(result.stdout, /planner — gpt-6\.3-astra, medium \(managed\)/);
 		assert.match(
 			result.stdout,
 			/quick-implementer — gpt-6-luna, medium \(managed\)/,

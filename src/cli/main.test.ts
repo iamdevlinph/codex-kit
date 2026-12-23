@@ -93,7 +93,7 @@ test("help describes every command", () => {
 	);
 	assert.match(
 		help,
-		/--plan-reasoning-effort LEVEL\s+Set Plan-mode reasoning effort \(default: low\)/,
+		/--plan-reasoning-effort LEVEL\s+Set root Plan mode effort \(Native: medium, Managed: low\)/,
 	);
 	assert.match(
 		help,

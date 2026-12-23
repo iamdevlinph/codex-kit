@@ -11,6 +11,43 @@ import {
 	writeFileSync,
 } from "../test-support/cli.js";
 
+for (const [setting, current, expected] of [
+	["default", '"low"', '"medium"'],
+	["explicit", '"low"', '"low"'],
+	["edited", '"high" # local', '"high" # local'],
+] as const) {
+	test(`Native upgrade from v2.0.1 with ${setting} Plan effort`, () => {
+		const home = mkdtempSync(join(tmpdir(), "codex-kit-plan-upgrade-"));
+		try {
+			const config = join(home, "config.toml");
+			const key = "plan_mode_reasoning_effort";
+			writeFileSync(config, `${key} = ${current}\n`);
+			writeFileSync(
+				join(home, ".codex-kit-state.json"),
+				JSON.stringify({
+					version: "2.0.1",
+					mode: "native",
+					files: {},
+					config: {
+						target: config,
+						desired: { [key]: "low" },
+						previous: { [key]: { present: false } },
+						explicit: setting === "explicit" ? [key] : [],
+					},
+				}),
+			);
+			const install = ["global", "install", "--codex-home", home];
+			run(install);
+			const upgraded = readFileSync(config, "utf8");
+			assert.ok(upgraded.includes(`${key} = ${expected}\n`));
+			run(install);
+			assert.equal(readFileSync(config, "utf8"), upgraded);
+		} finally {
+			rmSync(home, { recursive: true, force: true });
+		}
+	});
+}
+
 test("a direct v1.6.1 upgrade replaces old defaults and retains an explicit Sol 6.2 selection", () => {
 	const home = mkdtempSync(join(tmpdir(), "codex-kit-161-"));
 	try {
@@ -26,6 +63,7 @@ test("a direct v1.6.1 upgrade replaces old defaults and retains an explicit Sol 
 		const config = readFileSync(join(home, "config.toml"), "utf8");
 		assert.match(config, /^model = "gpt-6\.2-sol"$/m);
 		assert.match(config, /^model_reasoning_effort = "medium"$/m);
+		assert.match(config, /^plan_mode_reasoning_effort = "medium"$/m);
 	} finally {
 		rmSync(home, { recursive: true, force: true });
 	}
@@ -44,7 +82,7 @@ test("global configure uses Native defaults without installing a mode or replaci
 		const configured = readFileSync(config, "utf8");
 		assert.match(configured, /model = "gpt-6\.3-astra"/);
 		assert.match(configured, /model_reasoning_effort = "medium"/);
-		assert.match(configured, /plan_mode_reasoning_effort = "low"/);
+		assert.match(configured, /plan_mode_reasoning_effort = "medium"/);
 		assert.match(configured, /service_tier = "default"/);
 		assert.match(configured, /trust_level = "trusted"/);
 		const state = JSON.parse(
@@ -61,11 +99,11 @@ test("global configure uses Native defaults without installing a mode or replaci
 			"--reasoning-effort",
 			"low",
 			"--plan-reasoning-effort",
-			"medium",
+			"high",
 		]);
 		const customized = readFileSync(config, "utf8");
 		assert.match(customized, /model_reasoning_effort = "low"/);
-		assert.match(customized, /plan_mode_reasoning_effort = "medium"/);
+		assert.match(customized, /plan_mode_reasoning_effort = "high"/);
 
 		run(["global", "uninstall", "--codex-home", home]);
 		assert.equal(readFileSync(config, "utf8"), original);

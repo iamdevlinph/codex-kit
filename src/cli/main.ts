@@ -61,7 +61,8 @@ Options by command:
     --orchestrator MODEL      Set the root/orchestrator model (Native: ${MODEL_DEFAULTS.native.orchestrator}, Managed: ${MODEL_DEFAULTS.managed.orchestrator}).
     --model MODEL             Alias for --orchestrator.
     --reasoning-effort LEVEL       Set normal reasoning effort (default: ${MODEL_DEFAULTS.native.reasoningEffort}).
-    --plan-reasoning-effort LEVEL  Set Plan-mode reasoning effort (default: ${MODEL_DEFAULTS.native.planReasoningEffort}).
+    --plan-reasoning-effort LEVEL  Set root Plan mode effort (Native: ${MODEL_DEFAULTS.native.planReasoningEffort}, Managed: ${MODEL_DEFAULTS.managed.planReasoningEffort}).
+                                   The Managed planner uses its own effort setting.
     With no model or effort flags, apply the active mode's defaults.
 
   global list, global projects, global projects remove, global uninstall

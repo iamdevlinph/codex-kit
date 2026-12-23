@@ -3,11 +3,12 @@
 Choose how Codex delegates work and keep project guidance consistent across
 repositories. The CLI runs on Node.js without runtime dependencies.
 
-> **Upgrading to v2.0.1?** After updating the CLI, run
-> `codex-kit global install` and restart Codex. Native now backs up and
-> disables global custom agents, even if you already chose Native in v2.0.0.
-> To keep your custom agents active and use the v1 routing rules, run
-> `codex-kit global install --mode managed` instead.
+> **Upgrading to v2.0.2?** After updating the CLI, run
+> `codex-kit global install` and restart Codex. Native Plan mode and the
+> Managed planner now default to medium effort on GPT-6.3 Astra. The Managed
+> root stays at low in Plan mode. Explicit overrides and local edits carry over.
+> Native backs up and disables global custom agents. To keep them active,
+> run `codex-kit global install --mode managed`.
 
 ## Quick start
 
@@ -60,7 +61,8 @@ instructions untouched.
 | Setting | Native (default) | Managed |
 | --- | --- | --- |
 | Default root model | `gpt-6.3-astra` | `gpt-6.2-sol` |
-| Reasoning effort | Medium, low in Plan mode | Medium, low in Plan mode |
+| Root reasoning effort | Medium | Medium |
+| Root effort in Plan mode | Medium | Low |
 | Delegation | Codex chooses based on the task | Kit rules select named roles |
 | Global custom agents | Backed up and disabled on install | Restored alongside the Kit roles |
 | Subagent models and effort | Inherit from the parent by default | Defined per role |
@@ -94,7 +96,7 @@ versions.
 
 | Subagent | Routing | Model and effort | Purpose |
 | --- | --- | --- | --- |
-| `planner` | Automatic in formal Plan mode | `gpt-6.3-astra`, low | Read-only repository analysis and implementation planning |
+| `planner` | Automatic in formal Plan mode | `gpt-6.3-astra`, medium | Read-only repository analysis and implementation planning |
 | `code-explorer` | Automatic | `gpt-6.1-terra`, medium | Broad read-only discovery and contract tracing |
 | `implementer` | Automatic | `gpt-6.2-sol`, high | Large changes, debugging, migrations, and substantial tests |
 | `code-reviewer` | Automatic | `gpt-6.2-sol`, high | Feature structure and high-risk review |
@@ -161,8 +163,12 @@ Use `codex-kit --help` for exhaustive command details.
 Both modes install the `codex-kit-reconcile-agents` and explicit-only
 `codex-kit-audit-agents` skills in `${CODEX_HOME:-~/.codex}` and preserve
 unrelated settings and hooks. A fresh installation respects existing model
-and reasoning settings in `config.toml`. When you switch modes, unchanged Kit
-defaults follow the new mode. Your overrides carry over.
+and reasoning settings in `config.toml`. When you upgrade or switch modes,
+unchanged Kit defaults follow the active mode. Explicit overrides carry over
+even when they match an earlier default. The `--plan-reasoning-effort` flag
+sets the root's effort in Plan mode. The Managed planner has its own setting
+in `agents/planner.toml` under your Codex home. The installer preserves local
+edits to that file.
 
 Version 1 recorded values without distinguishing a deliberate choice from an
 identical default. During migration the Kit treats values matching the v1

@@ -63,6 +63,7 @@ test("fresh installs use Native guidance without managed routing or roles", () =
 		const list = run(["global", "list"], { env }).stdout;
 		assert.match(list, /Mode: Native/);
 		assert.match(list, /Orchestrator: gpt-6\.3-astra/);
+		assert.match(list, /Plan mode reasoning effort: medium/);
 		assert.match(list, /Reconciliation skill: installed/);
 		assert.match(list, /Audit skill: installed/);
 		assert.match(run(["global", "doctor"], { env }).stdout, /Mode: Native/);

@@ -1,3 +1,2 @@
-- **Already using Native in v2.0.0?** After updating the CLI, run `codex-kit global install` and restart Codex. Native now backs up and disables leftover global custom agents, including locally edited roles.
-- Check disabled agents with `codex-kit global list` or `codex-kit global doctor`. Backups live under `codex-kit/disabled-agents/` in your Codex home. Project agents stay untouched.
-- Run `codex-kit global install --mode managed` or `codex-kit global uninstall` to restore disabled agents. If a filename conflicts, the Kit keeps both versions and reports the backup path.
+- Native Plan mode and the Managed planner now default to medium reasoning effort on GPT-6.3 Astra. The Managed root keeps low effort in Plan mode.
+- After updating the CLI, run `codex-kit global install` and restart Codex. The installer updates unchanged defaults and preserves explicit overrides and local edits.
