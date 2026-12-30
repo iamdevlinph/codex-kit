@@ -45,6 +45,12 @@ const requireDirectory = (cwd: string) => {
 		throw new Error(`Not a directory: ${cwd}`);
 };
 
+const RULE_COVERAGE_PROMPT = `Check every template rule against active project instructions even when status
+is "up to date". Add missing requirements. Ensure AGENTS.md requires review of
+every completed feature and independent review for high-risk changes. Personal
+rules and code patterns alone cannot establish coverage. Cite project locations
+and explain skips. Do not mark applied while any rule is unresolved.`;
+
 function initializationPrompt(): string {
 	return `Project guidance needs initialization. Copy everything between the markers into Codex.
 
@@ -55,17 +61,18 @@ architecture from TEMPLATE_AGENTS.md. Keep AGENTS.md to a concise baseline plus
 routing, optimize PLANS.md as a durable index only when evidence supports it,
 preserve critical safeguards and existing project content, and do not invent
 guidance. Audit skills and references for narrow triggers, authoritative
-ownership, and selective loading. Validate semantic retention, reference
-integrity, representative routing, and idempotence, then report before/after
-UTF-8 byte measurements. If the repository is not sufficiently scaffolded to
-support reliable guidance, stop without changing instructions or marking the
-template applied. Otherwise, mark applied only when the skill's conditions are
-satisfied.
+ownership, and selective loading.
+${RULE_COVERAGE_PROMPT}
+Validate semantic retention, reference integrity, representative routing, and
+idempotence, then report before/after UTF-8 byte measurements. If the repository
+is not sufficiently scaffolded to support reliable guidance,
+stop without changing instructions or marking the template applied.
+Otherwise, mark applied only when the skill's conditions are satisfied.
 ===== END CODEX INITIALIZATION PROMPT =====`;
 }
 
 function reconciliationPrompt(): string {
-	return `Template reference updated. Copy everything between the markers into Codex.
+	return `Copy everything between the markers into Codex.
 
 ===== BEGIN CODEX RECONCILIATION PROMPT =====
 Use the global $${RECONCILE_SKILL} skill to reconcile the existing instruction
@@ -76,9 +83,10 @@ verification guidance. Prefer tests that exercise actual production behavior.
 Do not treat source-text, string-presence, regex, snapshot, symbol-count, or
 duplicated test-local production logic as functional verification unless the
 text itself is the contract. Do not expand reconciliation into unrelated legacy
-test-suite cleanup. Report before/after UTF-8 byte measurements and unresolved
-ambiguity, validate the result, and mark applied only when the skill's conditions
-are satisfied.
+test-suite cleanup.
+${RULE_COVERAGE_PROMPT}
+Report before/after UTF-8 byte measurements and unresolved ambiguity,
+validate the result, and mark applied only when the skill's conditions are met.
 ===== END CODEX RECONCILIATION PROMPT =====`;
 }
 
@@ -226,6 +234,10 @@ export function projectStatus(options: Options): void {
 	);
 	console.log(`Applied:   ${status.appliedHash}`);
 	console.log(`Status: ${status.status}`);
+	if (status.status === "up to date")
+		console.log(
+			`Template hashes match. To check rule coverage, run $${RECONCILE_SKILL} in Codex.`,
+		);
 }
 
 export function markApplied(options: Options): void {

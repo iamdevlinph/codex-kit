@@ -118,6 +118,13 @@ product context, and local conventions in the project's active `AGENTS.md`.
 
 ## Template reconciliation
 
+On every initialization or reconciliation, compare every template rule by
+meaning with the project's active instructions, even when status is `up to date`.
+Add missing requirements and preserve stronger local rules. Personal settings,
+global instructions, and existing code patterns alone cannot establish project
+coverage. Before marking applied, verify each applicable rule at its project
+file and section, explain exclusions, and resolve any gaps in coverage.
+
 Do not copy the complete template into `AGENTS.md`, replace it wholesale, or
 introduce managed markers. If a legacy shared-template marker is present,
 preserve local content and reconcile its meaning safely without creating new

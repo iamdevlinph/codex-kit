@@ -198,8 +198,15 @@ When a project reveals a reusable guideline:
 3. Sync Claude Kit and validate both packages as described above.
 4. Release both packages when authorized.
 5. Refresh the template in downstream projects after upgrading.
-6. Ask Codex to reconcile each `AGENTS.md` and applicable project skills under
-   `.agents/skills`, review the result, then run `project mark-applied`.
+6. Run the printed prompt in Codex. Check the reported project locations
+   and exclusions, including both feature review requirements. Record a pending
+   update only after all applicable guidance is covered and validated.
+
+Keep the full comparison in the reconciliation skill and surface it in both CLI
+prompts. A change to the shared template makes previously applied projects
+eligible for reconciliation after sync. Test an upgrade and an explicit rerun
+with matching hashes. The latter must still check for missing instructions
+without rewriting the application record. Keep `mark-applied` as bookkeeping.
 
 A reusable guideline must work across project stacks, layouts and delegation
 modes. Describe the review required in the shared template. Keep named roles

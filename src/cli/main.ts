@@ -37,8 +37,8 @@ Commands:
   project init         Initialize project files after checking the latest npm release.
   project sync         Refresh the template after checking the latest npm release.
   project audit        Print an explicit project-instruction audit prompt.
-  project status       Show whether template changes still need reconciliation.
-  project mark-applied Record the current template as reconciled with AGENTS.md.
+  project status       Show template sync and application status.
+  project mark-applied Record a completed reconciliation without checking rule coverage.
   project register     Register a project without changing its files.
   version check        Check for CLI updates and outdated global assets.
   -h, --help           Show this help.

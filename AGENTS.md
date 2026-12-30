@@ -54,7 +54,9 @@
   structural validation. Do not load it for test-only work, unrelated tooling,
   documentation, or a small fix that does not materially change a feature. Its
   workflow depends on applicable `PLANS.md` entries and project architecture.
-  Every completed feature still requires a `code-reviewer` handoff.
+  Hand every completed feature to `code-reviewer` for review of structure,
+  correctness, maintainability, and project conventions. Require independent
+  review for all high-risk changes, including those outside feature work.
 - Before changing code, inspect the manifest, configuration, scripts, and nearby
   files to identify the actual stack, commands, and conventions.
 - Keep identical configuration and behavior in one source of truth at the

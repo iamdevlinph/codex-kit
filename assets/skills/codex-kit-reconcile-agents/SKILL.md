@@ -1,6 +1,6 @@
 ---
 name: codex-kit-reconcile-agents
-description: Reconcile a refreshed TEMPLATE_AGENTS.md with project guidance, optimize context routing, and preserve local adaptations and template state contracts.
+description: Reconcile the full TEMPLATE_AGENTS.md with project guidance, optimize context routing, and preserve local adaptations and template state contracts. Use after codex-kit project init or sync, when reconciliation is required, or for an explicit recheck even when up to date.
 ---
 
 # Reconcile and optimize codex-kit guidance
@@ -28,11 +28,24 @@ description: Reconcile a refreshed TEMPLATE_AGENTS.md with project guidance, opt
    logical organization while allowing safe partitioning that materially
    improves selective loading. Never replace `AGENTS.md` or `PLANS.md` wholesale
    or append the complete template.
+   On every run, including initialization and explicit reruns when status is
+   `up to date`, inventory every rule in the full staged template by section
+   and bullet or line. Track separate obligations within a rule. A matching
+   hash only records prior application. Never limit the check to a diff.
+   Keep this checklist in the session, outside project files.
 4. Apply changes in this order: remove only proven semantic duplication;
    consolidate authoritative ownership; merge applicable template guidance;
    extract coherent independently relevant content; add precise routing; then
    shorten indexes only where preservation and discoverability remain clear.
    Preserve stronger applicable local requirements and report conflicts.
+   Add missing requirements and complete partial matches. Check meaning,
+   scope, triggers, and exceptions in active shared project instructions.
+   Personal or global guidance, code patterns, tests, and the staged template
+   alone cannot establish coverage. Keep equivalent local wording once.
+   Ensure `AGENTS.md` requires review of every completed feature for structure,
+   correctness, maintainability, and project conventions, plus independent
+   review for high-risk changes. Preserve both obligations when removing named
+   roles. Passing checks and efficiency reviews do not satisfy feature review.
    Merge the brief post-task efficiency review into the existing completion
    or verification rules once. Preserve quality gates and limits on reporting
    usage. Remove obsolete template-imposed named roles or mode settings while
@@ -87,14 +100,26 @@ description: Reconcile a refreshed TEMPLATE_AGENTS.md with project guidance, opt
     audit candidates rather than broadening reconciliation into unrelated test
     rewrites. Remove tests only when demonstrably duplicate, obsolete, or
     speculative.
-11. Validate reference integrity, preserved semantic ownership, always-on
+11. Recheck the final instructions against the full checklist. For each rule
+    record covered, added, or adapted with the project file and section or line.
+    Verify that conditional guidance is reachable when needed. Explain each
+    adaptation. Skip only for documented inapplicability or an explicit local
+    exception, with the reason and evidence. Mark anything else unresolved.
+    Missing entries, partial coverage, unreachable rules, or unresolved
+    applicability block completion and `mark-applied`. If status was already
+    `up to date`, still repair gaps and report any that remain. Do not rewrite
+    the prior application record on these reruns.
+    Validate reference integrity, preserved semantic ownership, always-on
     safeguards, representative routing, project skills, and expected second-run
     idempotence. Validate every created or modified project skill with an
-    available skill validator. A reviewed already-optimized project is a
-    successful no-op. If validation fails, restore only
-    reconciliation-attributable edits where safely possible, preserve
-    pre-existing work, report partial state, and do not mark applied.
-12. Report before/after bytes; files created, modified, or preserved; where
+    available skill validator. A no-op requires the same complete check.
+    If validation fails, restore only reconciliation-attributable edits where
+    safely possible, preserve pre-existing work, report partial state, and do
+    not mark applied.
+12. Report coverage totals and the location of both feature review obligations.
+    Give concise results with evidence for changes, adaptations, skips, and
+    unresolved rules. Group unchanged rules by owner and section.
+    Report before/after bytes; files created, modified, or preserved; where
     extracted content moved; routes and checks performed; justified large root
     sections; unresolved ambiguities or missing checks; and preservation,
     reference-integrity, and idempotence results. State whether `PLANS.md` was

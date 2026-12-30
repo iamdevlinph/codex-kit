@@ -193,6 +193,16 @@ test("Managed install and uninstall manage only package-owned files", () => {
 			readFileSync(auditSkillMetadata, "utf8"),
 			/allow_implicit_invocation: false/,
 		);
+		const coverage = readFileSync(reconciliationSkill, "utf8");
+		assert.match(coverage, /inventory every rule in the full staged template/);
+		assert.match(
+			coverage,
+			/Personal or global guidance, code patterns[\s\S]*cannot establish coverage/,
+		);
+		assert.match(
+			coverage,
+			/Report coverage totals and the location of both feature review obligations/,
+		);
 		assert.match(
 			readFileSync(reconciliationSkill, "utf8"),
 			/classify individual existing and incoming rules/i,

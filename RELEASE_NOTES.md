@@ -1,3 +1,3 @@
-- Share one project template with Claude Kit. Review substantial tasks for avoidable work, reuse valid checks, and retain proven lessons without creating a task log.
-- Keep delegation and model choices in the active mode. Refresh global skills with `codex-kit global install`, then run `codex-kit project sync` and reconcile existing projects once.
-- Include the MIT license in the published package.
+- Check every template rule on initialization and reconciliation. Repair missed project instructions, including review of every completed feature and independent review for high-risk changes.
+- Report project locations and reasons for exclusions. Leave pending updates unmarked when coverage is incomplete.
+- After upgrading, run `codex-kit global install`, restart Codex, then run `codex-kit project sync` and follow the prompt in each project, even if it previously showed `up to date`.

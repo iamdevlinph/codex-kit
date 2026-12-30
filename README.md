@@ -3,11 +3,10 @@
 Choose how Codex delegates work and keep project guidance consistent across
 repositories. The CLI runs on Node.js without runtime dependencies.
 
-> **Upgrading to v2.1.0?** Run `codex-kit global install` and restart Codex.
-> Run `codex-kit project sync` in existing projects and follow the printed
-> prompt to apply the shared efficiency and review guidance. Native keeps
-> delegation flexible. Use `codex-kit global install --mode managed` for
-> named agents and routing rules.
+> **Upgrading to v2.1.1?** After updating the CLI, run `codex-kit global install`
+> and restart Codex. Run `codex-kit project sync` in each existing project
+> and follow the printed prompt, including projects previously marked
+> `up to date`. The refreshed template triggers a one-time recheck.
 
 ## Quick start
 
@@ -282,7 +281,20 @@ template. Keep always-on local rules in `AGENTS.md` and durable product context
 in `PLANS.md`; recover overwritten template
 edits through Git history when needed.
 
-After reconciliation and validation, Codex runs:
+Each time you run the prompt, Codex checks the full template against active
+project instructions. It fills gaps, keeps equivalent or stronger local rules,
+and reports where each rule applies or why it was skipped. The report identifies
+where `AGENTS.md` requires review of every completed feature and independent
+review for high-risk changes. Personal rules, passing tests, and existing code
+patterns alone cannot establish coverage.
+
+To check for missed rules later, run `$codex-kit-reconcile-agents` in
+Codex at the project root. An `up to date` status means the template hashes
+match. An explicit recheck still repairs gaps and leaves the application record
+unchanged.
+
+When the initial status was `reconciliation required`, Codex records completion
+only after all rules are accounted for and validation passes.
 
 ```sh
 codex-kit project mark-applied
