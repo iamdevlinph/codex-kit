@@ -19,6 +19,7 @@ export const ROUTING_FILE = join(ASSETS, "SUBAGENT_ROUTING.md");
 export const NATIVE_GUIDANCE = join(ASSETS, "NATIVE_DELEGATION.md");
 export const ROUTING_HOOK_FILE = join(ROOT, "bin", "routing-hook.js");
 export const TEMPLATE_FILE = join(ASSETS, "TEMPLATE_AGENTS.md");
+export const KIT_DIR = "codex-kit";
 export const PACKAGE = JSON.parse(
 	readFileSync(join(ROOT, "package.json"), "utf8"),
 ) as PackageJson;

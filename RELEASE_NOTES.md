@@ -1,3 +1,3 @@
-- Check every template rule on initialization and reconciliation. Repair missed project instructions, including review of every completed feature and independent review for high-risk changes.
-- Report project locations and reasons for exclusions. Leave pending updates unmarked when coverage is incomplete.
-- After upgrading, run `codex-kit global install`, restart Codex, then run `codex-kit project sync` and follow the prompt in each project, even if it previously showed `up to date`.
+- Run `pnpm dlx @iamdevlinph/codex-kit@latest global install` once to install or upgrade the shared CLI on macOS and Linux. The CLI and hooks use a private Node runtime across nvm switches.
+- Detect older npm installations under nvm and offer to back them up during migration. Keep project registrations, reconciliation history and custom settings.
+- Keep project status consistent across Node versions and flag local template edits before suggesting a sync.

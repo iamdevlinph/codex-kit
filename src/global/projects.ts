@@ -6,6 +6,7 @@ import {
 	registeredProjects,
 	removeRegisteredProjects,
 } from "../project/registry.js";
+import { sharedTemplate } from "../project/template-reference.js";
 
 interface ProjectRow {
 	name: string;
@@ -46,12 +47,15 @@ const padStatus = (status: string, width: number) =>
 	`${status}${" ".repeat(width - statusWidth(status))}`;
 
 export function projectRows(codexHome: string): ProjectRow[] {
-	return registeredProjects(codexHome).map((path) => {
+	const paths = registeredProjects(codexHome);
+	if (!paths.length) return [];
+	const reference = sharedTemplate();
+	return paths.map((path) => {
 		try {
 			return {
 				name: basename(path),
 				path,
-				status: displayStatus(evaluateProjectStatus(path).status),
+				status: displayStatus(evaluateProjectStatus(path, reference).status),
 				unavailable: false,
 			};
 		} catch (error) {

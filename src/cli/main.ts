@@ -26,11 +26,11 @@ Usage:
   codex-kit <command> [options]
 
 Commands:
-  global install       Install, update or switch delegation modes.
+  global install       Install or upgrade the shared CLI and configure delegation.
   global configure     Set the orchestrator and normal/Plan reasoning defaults.
   global list          Show active mode, model settings, routing and custom agents.
   global doctor        Check delegation mode, hooks and recommended tools.
-  global projects      Show reconciliation status for registered projects.
+  global projects      Check all registered projects against the shared kit template.
   global projects remove
                        Interactively remove registered project records.
   global uninstall     Restore managed config values and disabled agents, then remove Kit files.
@@ -87,6 +87,7 @@ Options by command:
     --codex-home PATH  Use a Codex home other than CODEX_HOME or ~/.codex.
 
 Examples:
+  ${process.platform === "win32" ? `pnpm add --global ${PACKAGE.name}@latest && codex-kit global install` : `pnpm dlx ${PACKAGE.name}@latest global install`}
   codex-kit global install
   codex-kit global install --mode managed
   codex-kit global install --mode native

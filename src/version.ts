@@ -7,8 +7,13 @@ type ParsedVersion = {
 	prerelease: string | null;
 };
 
+const VERSION_PATTERN = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/;
+
+export const isVersion = (value: unknown): value is string =>
+	typeof value === "string" && VERSION_PATTERN.test(value);
+
 function parseVersion(value: string): ParsedVersion {
-	const match = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(value);
+	const match = VERSION_PATTERN.exec(value);
 	if (!match) throw new Error(`Invalid package version: ${value}`);
 	return {
 		numbers: [Number(match[1]), Number(match[2]), Number(match[3])],
@@ -113,6 +118,8 @@ export async function checkVersion(codexHome?: string): Promise<void> {
 		return;
 	}
 	console.log(
-		`Update available. Run:\n  pnpm add --global ${PACKAGE.name}@latest\n  codex-kit global install`,
+		process.platform === "win32"
+			? `Update available. Run:\n  pnpm add --global ${PACKAGE.name}@latest\n  codex-kit global install`
+			: `Update available. Run:\n  pnpm dlx ${PACKAGE.name}@latest global install`,
 	);
 }

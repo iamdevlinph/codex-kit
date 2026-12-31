@@ -34,6 +34,7 @@ import {
 	formatToolDiagnostics,
 	recommendedTools,
 } from "./recommended-tools.js";
+import { installShared } from "./shared/install.js";
 import {
 	type GlobalState,
 	loadState,
@@ -52,28 +53,30 @@ export async function installGlobal(options: Options): Promise<void> {
 	// Check hooks before replacing the previous mode's files.
 	readJsonObject(join(home, "hooks.json"));
 	checkAgentDirectories(home, prior.disabledAgents);
-	const globalAgents = installGuidance(home, prior, mode, options.force);
-	if (mode === "managed") restoreDisabledAgents(home, prior.disabledAgents);
-	const next: GlobalState = {
-		version: prior.version,
-		mode,
-		globalAgents,
-		files: installAssets(home, prior, mode, options.force),
-		hooks: installRoutingHooks(home, prior.hooks, mode),
-		config: prior.config ?? null,
-	};
-	configureInstall(options, next);
-	next.version = PACKAGE.version;
-	// Kit cleanup can restore pre-existing roles. Scan afterwards, on every
-	// Native install, and record recovery paths before moving the originals.
-	const pending = mode === "native" ? planAgentBackups(home) : [];
-	if (mode === "native") {
-		next.disabledAgents = [...pending, ...(prior.disabledAgents ?? [])];
-		for (const { name } of pending) delete next.files[`agents/${name}`];
-	}
-	saveState(home, next);
-	disableAgents(home, pending);
-	if (needsMigration(prior)) scheduleMigrationReminder(home);
+	await installShared((node) => {
+		const globalAgents = installGuidance(home, prior, mode, options.force);
+		if (mode === "managed") restoreDisabledAgents(home, prior.disabledAgents);
+		const next: GlobalState = {
+			version: prior.version,
+			mode,
+			globalAgents,
+			files: installAssets(home, prior, mode, options.force),
+			hooks: installRoutingHooks(home, prior.hooks, mode, node),
+			config: prior.config ?? null,
+		};
+		configureInstall(options, next);
+		next.version = PACKAGE.version;
+		// Kit cleanup can restore pre-existing roles. Scan afterwards, on every
+		// Native install, and record recovery paths before moving the originals.
+		const pending = mode === "native" ? planAgentBackups(home) : [];
+		if (mode === "native") {
+			next.disabledAgents = [...pending, ...(prior.disabledAgents ?? [])];
+			for (const { name } of pending) delete next.files[`agents/${name}`];
+		}
+		saveState(home, next);
+		disableAgents(home, pending);
+		if (needsMigration(prior)) scheduleMigrationReminder(home);
+	});
 	const commitPusher = join(home, "agents", "commit-pusher.toml");
 	if (existsSync(commitPusher))
 		console.warn(

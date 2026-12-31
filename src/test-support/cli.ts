@@ -1,6 +1,20 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { afterAll, vi } from "vitest";
+
+// Global installs must never see a developer's real shell or nvm prefixes.
+export const user = mkdtempSync(join(tmpdir(), "codex-kit-user-"));
+vi.stubEnv("HOME", user);
+vi.stubEnv("CODEX_HOME", join(user, ".codex"));
+vi.stubEnv("NVM_DIR", join(user, ".nvm"));
+vi.stubEnv("ZDOTDIR", user);
+afterAll(() => {
+	vi.unstubAllEnvs();
+	rmSync(user, { recursive: true, force: true });
+});
 
 interface RunOptions {
 	cwd?: string;

@@ -8,6 +8,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { dirname } from "node:path";
+import { changeFile } from "./file-rollback.js";
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
@@ -32,7 +33,7 @@ export function write(file: string, data: string | Uint8Array): void {
 	mkdirSync(dirname(file), { recursive: true });
 	const temporary = `${file}.codex-kit.tmp-${process.pid}`;
 	writeFileSync(temporary, data);
-	renameSync(temporary, file);
+	changeFile(file, () => renameSync(temporary, file));
 }
 
 export function readJsonObject(file: string): Record<string, unknown> {

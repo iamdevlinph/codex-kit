@@ -214,7 +214,7 @@ such as `code-reviewer` in the Managed policy.
 
 ## Update devices and downstream projects
 
-Updating the CLI leaves the installed assets unchanged. `global install`
+`global install`
 resolves the mode from an explicit `--mode`, then the saved choice in the
 selected Codex home, then Native. On the first v1 migration, show the change
 before writing files. Offer a choice in an interactive terminal when the user
@@ -244,6 +244,24 @@ or modifying project state or checking npm. `global projects remove` requires a
 TTY and deletes only explicitly selected registry records, including records
 whose paths are unavailable. Installer state does not own the registry, so
 global install and uninstall preserve it.
+
+On POSIX, `src/global/shared/` stages the CLI, bundled assets and a private
+Node executable outside nvm. Each kit has a separate active release. Both use
+the same runtime. Keep the launcher and hooks independent of the active
+project's Node. Use the package running `global install` as the source and
+verify it before activation. Never run npm lifecycle scripts for migration.
+Preserve unrecognized commands and back up verified nvm packages only after
+approval. A configuration uninstall leaves the shared CLI available.
+
+Resolve the template once per listing. Read project files live. A newer
+installed release takes precedence over an older CLI's bundled template.
+Status checks must never write to the registry or update another project.
+
+When testing installation, isolate `HOME`, `CODEX_HOME`, `NVM_DIR` and
+`ZDOTDIR`. Exercise a fresh install, a migration with mismatched npm globals,
+a repeated install and an upgrade. Switch nvm versions and compare full
+`global projects` output. Check hooks with an empty PATH and verify that a
+failed upgrade preserves the working command.
 
 Native writes brief delegation guidance to the global `AGENTS.md`. Codex
 chooses how to parallelize work. Keep the Kit's named roles, fixed deadlines,

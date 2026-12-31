@@ -2,13 +2,14 @@ import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { backup, isRecord, readJsonObject, readText, write } from "../files.js";
 import type { Mode } from "./mode.js";
+import { shellQuote } from "./shared/paths.js";
 import type { HooksState } from "./state.js";
 
-const shellQuote = (value: string) => `'${value.replaceAll("'", `'"'"'`)}'`;
 const hookCommands = (
 	file: string,
+	node?: string,
 ): Pick<HooksState, "command" | "commandWindows"> => ({
-	command: `/usr/bin/env node ${shellQuote(file)}`,
+	command: `${node ? shellQuote(node) : "/usr/bin/env node"} ${shellQuote(file)}`,
 	commandWindows: `node ${JSON.stringify(file)}`,
 });
 
@@ -70,9 +71,13 @@ export function installRoutingHooks(
 	home: string,
 	previous: HooksState | null | undefined,
 	mode: Mode,
+	node?: string,
 ): HooksState {
 	const target = join(home, "hooks.json");
-	const commands = hookCommands(join(home, "codex-kit", "routing-hook.js"));
+	const commands = hookCommands(
+		join(home, "codex-kit", "routing-hook.js"),
+		node,
+	);
 	const created = previous?.created ?? !existsSync(target);
 	const root = readJsonObject(target);
 	if (previous) removeHookHandlers(root, previous);

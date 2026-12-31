@@ -10,6 +10,12 @@ import {
 } from "../package.js";
 import { compareVersions, getLatestVersion } from "../version.js";
 import { registerProject } from "./registry.js";
+import {
+	isTemplateHash,
+	sharedTemplate,
+	type TemplateReference,
+	templateUpdateAvailable,
+} from "./template-reference.js";
 
 interface ProjectState {
 	version: number;
@@ -185,7 +191,10 @@ interface ProjectStatus {
 	status: string;
 }
 
-export function evaluateProjectStatus(cwd: string): ProjectStatus {
+export function evaluateProjectStatus(
+	cwd: string,
+	reference: TemplateReference,
+): ProjectStatus {
 	requireDirectory(cwd);
 	const stagedTemplate = join(cwd, "TEMPLATE_AGENTS.md");
 	const state = loadProjectState(cwd);
@@ -204,16 +213,28 @@ export function evaluateProjectStatus(cwd: string): ProjectStatus {
 	if (!existsSync(join(cwd, "AGENTS.md"))) {
 		return { status: "AGENTS.md missing (reconcile the template first)" };
 	}
-	if (sha256(read(TEMPLATE_FILE)) !== availableHash) {
-		return {
-			...details,
-			status: "kit template update available; run project sync",
-		};
-	}
-	if (localHash !== availableHash) {
+	const updateAvailable = templateUpdateAvailable(
+		reference,
+		state.template.availableVersion,
+		availableHash,
+	);
+	// The other kit may have staged the exact update already. Warn before
+	// suggesting sync when it would replace actual local edits.
+	const updateAlreadyStaged = updateAvailable && localHash === reference.hash;
+	if (
+		!updateAlreadyStaged &&
+		isTemplateHash(availableHash) &&
+		localHash !== availableHash
+	) {
 		return {
 			...details,
 			status: "local template changed; review it before syncing",
+		};
+	}
+	if (updateAvailable) {
+		return {
+			...details,
+			status: "kit template update available; run project sync",
 		};
 	}
 	if (state.template.appliedHash !== localHash) {
@@ -223,7 +244,7 @@ export function evaluateProjectStatus(cwd: string): ProjectStatus {
 }
 
 export function projectStatus(options: Options): void {
-	const status = evaluateProjectStatus(options.cwd);
+	const status = evaluateProjectStatus(options.cwd, sharedTemplate());
 	console.log(`Project: ${options.cwd}`);
 	if (!status.availableVersion) {
 		console.log(`Status: ${status.status}`);

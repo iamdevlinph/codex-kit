@@ -12,6 +12,7 @@ import {
 	unlinkSync,
 } from "node:fs";
 import { basename, join } from "node:path";
+import { recordMove } from "../file-rollback.js";
 import { isRecord } from "../files.js";
 
 export interface DisabledAgent {
@@ -83,7 +84,9 @@ export function disableAgents(home: string, pending: DisabledAgent[]): void {
 	for (const agent of pending) {
 		const destination = backupPath(home, agent);
 		// Each install gets an empty private directory, even for a repeated name.
-		renameSync(join(agentDirectory(home), agent.name), destination);
+		const source = join(agentDirectory(home), agent.name);
+		renameSync(source, destination);
+		recordMove(source, destination);
 		console.log(`Disabled ${agent.name} in Native. Backup: ${destination}`);
 	}
 }
@@ -117,6 +120,7 @@ export function restoreDisabledAgents(
 			continue;
 		}
 		unlinkSync(source);
+		recordMove(source, target);
 		console.log(`Restored custom agent: ${target}`);
 	}
 	const root = backupDirectory(home);

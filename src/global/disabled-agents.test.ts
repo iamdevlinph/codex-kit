@@ -1,3 +1,4 @@
+import { withFileRollback } from "../file-rollback.js";
 import {
 	assert,
 	existsSync,
@@ -15,9 +16,54 @@ import {
 	tmpdir,
 	writeFileSync,
 } from "../test-support/cli.js";
+import {
+	disableAgents,
+	planAgentBackups,
+	restoreDisabledAgents,
+} from "./disabled-agents.js";
 
 const planner =
 	'name = "planner"\nmodel = "gpt-5.6-sol"\nmodel_reasoning_effort = "high"\n';
+
+test("a rollback conflict during disable or restore keeps both agent files", () => {
+	const home = mkdtempSync(join(tmpdir(), "codex-kit-move-"));
+	try {
+		const active = join(home, "agents", "planner.toml");
+		mkdirSync(join(home, "agents"));
+		writeFileSync(active, planner);
+		const planned = planAgentBackups(home);
+		const batch = planned[0]?.batch;
+		assert.ok(batch);
+		const dir = join(home, "codex-kit", "disabled-agents", batch);
+		const saved = join(dir, "planner.toml");
+		assert.throws(
+			() =>
+				withFileRollback(() => {
+					disableAgents(home, planned);
+					writeFileSync(active, "newer agent");
+					throw new Error("interrupted install");
+				}),
+			/interrupted install/,
+		);
+		assert.equal(readFileSync(active, "utf8"), "newer agent");
+		assert.equal(readFileSync(saved, "utf8"), planner);
+		rmSync(active);
+		assert.throws(
+			() =>
+				withFileRollback(() => {
+					restoreDisabledAgents(home, planned);
+					mkdirSync(dir, { recursive: true });
+					writeFileSync(saved, "newer backup");
+					throw new Error("interrupted restore");
+				}),
+			/interrupted restore/,
+		);
+		assert.equal(readFileSync(saved, "utf8"), "newer backup");
+		assert.equal(readFileSync(active, "utf8"), planner);
+	} finally {
+		rmSync(home, { recursive: true, force: true });
+	}
+});
 
 test("Native preserves a linked Kit role even if the target matches the installed bytes", () => {
 	if (process.platform === "win32") return;
